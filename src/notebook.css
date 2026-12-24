@@ -1,0 +1,491 @@
+.notebook {
+  --paper-width: min(735px, 100% - clamp(48px, 7vw, 116px));
+  --pen: color-mix(in srgb, var(--workspace-ink) 45%, #2f2825);
+  --serif: 'Instrument Serif', Georgia, serif;
+  padding-top: calc(var(--inset) + var(--control) + clamp(18px, 4dvh, 54px));
+  overflow: hidden;
+}
+.notebook .home-sky { z-index: -2; }
+.notebook-content {
+  width: 50%;
+  height: 100%;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.notebook .category-nav > button:not(.picker-index) { width: 38px; }
+.notebook .category-nav button.picker-index { color: var(--pen); }
+.category-nav .index-track div { background-color: var(--color-primary); }
+.note-tools {
+  width: var(--paper-width);
+  margin-inline: auto;
+  flex: none;
+}
+.notebook-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--pen);
+}
+.workspace-name {
+  margin-right: auto;
+  font: 425 clamp(2.7rem, 4vw, 4rem)/1 var(--display);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-name[data-long=true] { font-size: clamp(1.5rem, 2.35vw, 2.35rem); }
+.notebook-heading button {
+  border-radius: 99px;
+  height: 39px;
+  color: inherit;
+}
+.notebook-heading button svg { width: 19px; height: 19px; }
+.notebook-heading .new-note {
+  font: 430 1.27rem/1 var(--display);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  background-color: #fffc;
+  padding-inline: 20px;
+}
+.notebook-heading .new-note svg { width: 17px; height: 17px; }
+.notebook-heading button:hover { background: white; }
+.note-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+}
+.category-page { position: absolute; inset: 0; }
+.category-page[inert] { pointer-events: none; }
+.notes-scroll, .editor-scroll { height: 100%; min-height: 0; }
+.notes-scroll [data-slot=scroll-area-viewport] {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  overflow-anchor: none;
+  overscroll-behavior-y: none;
+  scroll-padding-block: min(25%, 126px);
+  mask-image: linear-gradient(to bottom,
+    transparent calc(.18 * var(--fade-top)), #0004 calc(.45 * var(--fade-top)), #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)), #0004 calc(100% - .38 * var(--fade-bottom)), transparent);
+}
+.notes-scroll [data-roll] {
+  mask-image: linear-gradient(to bottom,
+    transparent calc(var(--fade-top) * 1.1), #000 calc(var(--fade-top) * 1.38),
+    #000 calc(100% - var(--fade-bottom) * 1.38), transparent calc(100% - var(--fade-bottom) * 1.1));
+}
+.notes-scroll [data-slot=scroll-area-viewport] > div {
+  display: block !important;
+  padding-block: var(--note-room, 0px);
+}
+.editor-scroll [data-slot=scroll-area-viewport] > div {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 100%;
+}
+.notebook [data-slot=scroll-area-thumb] { background-color: #29213240; }
+.notes, .category-page [data-slot=empty], .notebook-content > [role=alert] {
+  width: var(--paper-width);
+  margin-inline: auto;
+}
+.category-page [data-slot=empty-description] { color: var(--pen); }
+.category-page [data-slot=empty] { padding-block: min(8dvh, 96px); }
+.notes {
+  gap: clamp(22px, 3.8dvh, 38px);
+  padding: 28px 0 clamp(52px, 10dvh, 140px);
+}
+
+/* A máscara recorta só o papel. Os furos mostram a cena mesmo por cima do modal. */
+.sheet {
+  --binding: clamp(24px, 2.1vw, 31px);
+  --hem: 0px;
+  --margin-x: calc(var(--binding) + clamp(6px, .9vw, 14px));
+  --margin-color: color-mix(in srgb, var(--color-primary) 48%, transparent);
+  --rule: #78a3bb50;
+  --ruling: linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0);
+  --sheet-shadow: drop-shadow(0 2px 1px #4727140e) drop-shadow(0 5px 7px #41280e19);
+  isolation: isolate;
+}
+/* A última perfuração só aparece quando cabe por inteiro. */
+@supports (width: mod(100%, 1px)) {
+  .sheet { --hem: mod(100% + var(--binding) * .2, var(--binding)); }
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent var(--margin-x), var(--margin-color) var(--margin-x) calc(var(--margin-x) + 1.4px), transparent 0),
+    url('./paper-fibers.svg'), linear-gradient(112deg, #fffefb, #fcfaf6);
+  mask:
+    url('./paper-edge.svg') left top / var(--binding) calc(3 * var(--binding)) repeat-y,
+    linear-gradient(black 0 0) left bottom / var(--binding) var(--hem) no-repeat,
+    linear-gradient(black 0 0) right / calc(100% - var(--binding) + 1px) 100% no-repeat;
+}
+.note, .sheet-preview {
+  container-type: inline-size;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.note {
+  position: relative;
+  filter: var(--sheet-shadow);
+  transition: filter .18s;
+}
+.note[data-open] { visibility: hidden; }
+.paper-coil { display: none; }
+
+/* A margem perfurada é a âncora. Recortar a frente sem mudar a largura
+   do texto mantém cada palavra no lugar até o verso passar por cima. */
+.note-stage[data-turn] [data-slot=empty] { opacity: calc(1 - var(--turn)); }
+.note-stage[data-turn] .note {
+  --diameter: calc(clamp(16px, 4.8cqw, 29px) * var(--coil));
+  --wound: calc((100% - var(--binding) - var(--diameter)) * var(--turn));
+}
+.note-stage[data-turn] .note::before,
+.note-stage[data-turn] .note-summary {
+  clip-path: inset(0 calc(var(--wound) + var(--diameter) * .5) 0 0);
+}
+.note-stage[data-turn] .note::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  right: calc(var(--wound) + var(--diameter) * .97);
+  width: calc(var(--diameter) * .6);
+  background: linear-gradient(to left, #39240c40, #62452518 44%, transparent);
+  pointer-events: none;
+}
+.note-stage[data-turn] .paper-coil {
+  position: absolute;
+  display: block;
+  z-index: 3;
+  width: var(--diameter);
+  right: var(--wound);
+  top: calc(var(--diameter) * -.035);
+  bottom: calc(var(--diameter) * -.14);
+  border-radius: 0 0 50% 50% / 0 0 calc(var(--diameter) * .12) calc(var(--diameter) * .12);
+  background:
+    linear-gradient(to right, #52341c66, #7954352b 7%, transparent 28%, #fff8 43%, transparent 60%, #6c452321 82%, #51321765),
+    url('./paper-fibers.svg') calc(var(--turn) * -520px) 0,
+    linear-gradient(#fffefb, #fcf8f1);
+  pointer-events: none;
+}
+.paper-coil::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('./paper-coil.svg') center / contain no-repeat;
+  transform: translateY(-50%) scaleY(.25) rotate(calc(var(--turn) * -2.5turn));
+}
+.paper-coil::after {
+  content: '';
+  position: absolute;
+  inset: 41% 0 calc(var(--diameter) * .18 + 12px);
+  background: url('./paper-coil-lines.svg') center bottom / 100% var(--line);
+  mask-image: linear-gradient(to right, #0009, #0003 40%, #000c);
+}
+.note :is(.open-note, .options) { transition-property: color, background-color; }
+.note-summary, .paper-coil, .workspace-cover::after {
+  --end-x: clamp(14px, 4cqw, 30px);
+  --line: clamp(24px, 4.6cqw, 29px);
+}
+.note-preview, .workspace-cover::after {
+  background: var(--ruling) top / 100% var(--line);
+  margin-inline: calc(var(--margin-x) + 1px) calc(var(--end-x) * .7);
+}
+.note-summary {
+  --inset-x: calc(var(--margin-x) + clamp(13px, 3.4cqw, 24px));
+  display: flex;
+  gap: 11px;
+  padding: 20px 0 25px;
+  color: #37302c;
+}
+.note-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: clamp(10px, 3cqw, 24px);
+  padding-inline: var(--inset-x) calc(var(--end-x) - 5px);
+}
+.note-summary time {
+  font: 410 clamp(1.15rem, 3.95cqw, 1.52rem)/1 'Imbue Variable', Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  color: var(--workspace-ink);
+}
+.note-heading [data-slot=item-title], .note-heading h2 { min-width: 0; max-width: 100%; }
+.note-heading .open-note {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font: 400 clamp(1.5rem, 5.5cqw, 2.12rem)/1.13 'Instrument Serif', Georgia, serif;
+  letter-spacing: .003em;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.open-note::after { position: absolute; inset: 0; content: ''; z-index: 1; }
+.note-heading .options {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #443932;
+  border-radius: 50%;
+}
+.note .options:is(:hover, [data-state=open]) { background-color: var(--chosen); }
+.note:has(.open-note:is(:hover, :focus-visible)) { filter: drop-shadow(0 6px 4px #47271412) drop-shadow(0 9px 9px #41280e21); }
+.note:has(.open-note:focus-visible) { outline: 2px solid var(--workspace-ink); outline-offset: 4px; }
+.note .open-note:focus-visible { box-shadow: none; }
+.note-preview {
+  color: #433e3a;
+  font-size: 1rem;
+  letter-spacing: -.009em;
+  line-height: var(--line);
+  border-top: 1px solid var(--rule);
+  padding-inline: calc(var(--inset-x) - var(--margin-x) - 1px) calc(var(--end-x) * .3);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  pointer-events: none;
+}
+@container (max-width: 425px) {
+  .note-summary { gap: 8px; padding-block: 13px 18px; }
+  .note-heading { column-gap: 6px; }
+  .note-preview { font-size: .925rem; }
+}
+@container (max-width: 310px) {
+  .note-heading { grid-template-columns: minmax(0, 1fr) 32px; gap: 2px 6px; }
+  .note-heading time { grid-row: 2; font-size: 1rem; }
+  .note-heading .open-note { font-size: 1.36rem; }
+}
+
+/* O diálogo é a própria folha. O Motion mede a origem e controla as duas direções. */
+[data-slot=dialog-overlay]:has(+ .editor) {
+  background-color: #28252d58;
+  backdrop-filter: blur(7px);
+  animation: none;
+}
+.editor[data-slot=dialog-content] {
+  --editor-w: min(860px, 100vw - 72px);
+  --editor-h: min(880px, 87dvh);
+  --editor-start: calc(var(--margin-x) + 49px);
+  --editor-end: clamp(36px, 5vw, 70px);
+  inset: 0;
+  margin: auto;
+  translate: none;
+  width: var(--editor-w);
+  height: var(--editor-h);
+  max-width: none;
+  display: block;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #353230;
+  transition: none;
+  animation: none;
+}
+.editor .sheet-preview { position: absolute; inset: 0 auto auto 0; opacity: 0; pointer-events: none; }
+.editor:not([data-moving]) .sheet-preview { display: none; }
+.sheet-preview .open-note {
+  flex: none;
+  transform-origin: top left;
+  transform: scale(var(--title-scale, 1));
+  width: var(--title-width, 100%);
+}
+.sheet-preview :is(time, .options, .note-preview) { opacity: var(--ink, 1); }
+.sheet-preview .note-preview { transform: translateY(calc((var(--title-scale, 1) - 1) * 36px)); }
+.editor[data-moving] { overflow: clip; }
+.editor[data-moving=close] .editor-form { pointer-events: none; }
+.editor[data-moving] .editor-form { container-type: inline-size; }
+.editor[data-moving] .editor-scroll {
+  /* Estreita o degradê conforme o papel revela a largura do texto. */
+  mask-image: linear-gradient(to right, black calc(100cqw - min(84px, 100% - 100cqw)), transparent 100cqw);
+}
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  height: var(--editor-h);
+}
+.editor-scroll { width: var(--editor-w); }
+.editor-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-left: calc(var(--margin-x) + 1px);
+  padding: 18px 22px 18px 30px;
+  border-bottom: 1px solid var(--rule);
+}
+.editor-location {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  margin-right: auto;
+  min-width: 0;
+  font: 460 1.55rem/1.12 'Imbue Variable', Georgia, serif;
+  color: color-mix(in srgb, var(--workspace-ink) 64%, #232126);
+}
+.editor-location span { min-width: 0; overflow-wrap: anywhere; }
+.editor-location svg { width: 16px; height: 16px; }
+.editor-header .save-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: #6b6561;
+  font-size: .84rem;
+}
+.save-state svg { color: var(--workspace-ink); width: 16px; height: 16px; }
+.editor .save-note {
+  background-color: #41403e;
+  color: #fff;
+  font: 460 1.18rem/1 'Imbue Variable', Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  border-radius: 999px;
+  padding-inline: 24px;
+}
+.editor .save-note:disabled { background-color: var(--chosen); color: var(--workspace-ink); opacity: 1; }
+.editor .save-note:hover { background-color: var(--workspace-ink); }
+.editor .close-note { border-radius: 50%; }
+.editor .close-note svg { width: 20px; height: 20px; }
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(24px, 4dvh, 46px) var(--editor-end) 0 var(--editor-start);
+}
+.editor-title {
+  position: relative;
+  flex: none;
+  margin-bottom: 22px;
+  font: 400 clamp(2.35rem, 4.3vw, 3.25rem)/1.15 'Instrument Serif', Georgia, serif;
+}
+/* O campo continua editável. A camada atrás dele pinta apenas os destaques. */
+.editor-title .title-highlights {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+.editor[data-moving] .title-highlights { opacity: 0; }
+.editor-page mark {
+  background-color: #f7d491;
+  color: inherit;
+  border-radius: 3px;
+}
+.editor .note-title {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 1.15em;
+  height: auto;
+  width: 100%;
+  box-shadow: none;
+  resize: none;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.editor .note-text {
+  --line: 34px;
+  --gutter: 41px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: #46413d;
+  line-height: var(--line);
+  min-height: 0;
+}
+.editor .note-block { flex: none; padding-block: 0; }
+.editor .block-gutter { top: 0; height: var(--line); }
+.editor .note-block::before, .editor .note-text::after {
+  content: '';
+  display: block;
+  background: var(--ruling) top / 100% var(--line);
+  pointer-events: none;
+}
+.editor .note-block::before {
+  position: absolute;
+  inset: 0 calc(16px - var(--editor-end)) 0 calc(var(--margin-x) + 1px - var(--editor-start) + var(--gutter));
+  z-index: -1;
+}
+.editor .note-text::after {
+  margin-inline: calc(var(--margin-x) + 1px - var(--editor-start)) calc(16px - var(--editor-end));
+  flex: 1;
+  min-height: var(--line);
+}
+.editor .note-block:has(table, pre, [data-slot=separator])::before { background: none; }
+.editor .note-block :is(h1,h2,h3,h4,h5,h6) { line-height: var(--line); }
+.editor .note-block:has(.note-task, ul, ol) > div:last-child { padding-left: 22px; }
+.editor .note-task > span:first-child { height: var(--line); }
+.editor-page .note-title::placeholder { color: #837d76; }
+.editor [data-slot=scroll-area-thumb] { background-color: #716b624d; }
+
+@media (max-width: 980px) {
+  .notebook .category-nav > button:not(.picker-index) { width: 33px; }
+}
+@media (max-width: 790px), (max-aspect-ratio: 1/1) {
+  .notebook { padding-top: calc(var(--inset) + var(--control) + 22px); }
+  .notebook .category-nav > button:not(.picker-index) { width: 40px; }
+  .note-stage { margin-bottom: calc(var(--inset) + var(--control) + 6px); }
+  .notes { padding-bottom: clamp(14px, 4dvh, 40px); }
+  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 36px); --editor-h: 92dvh; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .notebook { padding-top: 42dvh; }
+  .notebook-content { width: 100%; }
+}
+@container (max-width: 535px) {
+  .notebook-heading { gap: 8px; }
+  .notebook-heading .new-note { font-size: 1.08rem; height: 36px; padding-inline: 14px; }
+  .notebook-heading .new-note svg { width: 16px; height: 16px; }
+  .workspace-name { font-size: 2.4rem; }
+  .workspace-name[data-long=true] { font-size: 1.32rem; }
+  .notes { gap: 21px; padding-top: 20px; }
+}
+@container (max-width: 318px) {
+  .notebook-heading .new-note { width: 36px; padding: 0; }
+  .new-note span { display: none; }
+  .workspace-name { font-size: 1.9rem; }
+}
+@media (max-width: 600px) {
+  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 16px); --editor-h: calc(100dvh - 24px);
+    --editor-start: calc(var(--margin-x) + 34px); --editor-end: 19px; }
+  .editor-header { padding: 12px 9px 12px 12px; gap: 8px; flex-wrap: wrap; }
+  .editor-location { font-size: 1.25rem; gap: 3px; }
+  .editor-header .save-state { font-size: .75rem; gap: 2px; }
+  .editor-header .save-note { padding-inline: 15px; font-size: 1.06rem; }
+  .editor-page { padding-top: 22px; }
+  .editor .note-text { --line: 30px; --gutter: 33px; }
+  .editor-title { margin-bottom: 13px; font-size: 2rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .notebook { padding-top: calc(var(--inset) + var(--control) + 8px); }
+  .workspace-name { font-size: 2rem; }
+  .note-stage { margin-bottom: 0; }
+  .notes { padding-block: 13px 40px; }
+  .editor[data-slot=dialog-content] { --editor-h: 96dvh; }
+  .editor-header { padding-block: 6px; }
+  .editor-page { padding-top: 18px; }
+}
+@media (max-width: 590px) and (max-height: 520px) and (orientation: landscape) {
+  .notebook .category-nav > button:not(.picker-index) { width: 32px; }
+}
