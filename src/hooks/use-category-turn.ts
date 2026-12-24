@@ -1,5 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
+import { clearCoil, coilTiming, drawCoil } from '@/lib/paper-coil'
 
 function visibleSheets(stage: HTMLElement) {
   const viewport = stage.getBoundingClientRect()
@@ -41,8 +42,7 @@ export function useCategoryTurn() {
   function finish() {
     progress.current = 0
     previous.current = []
-    stage.current?.style.removeProperty('--turn')
-    stage.current?.style.removeProperty('--coil')
+    if (stage.current) clearCoil(stage.current)
     setTurning(false)
   }
 
@@ -71,16 +71,13 @@ export function useCategoryTurn() {
     const destination = closing ? 1 : 0
     const draw = (value: number) => {
       progress.current = value
-      column.style.setProperty('--turn', String(value))
-      // A borda levanta primeiro. A espessura cresce a cada volta do papel.
-      const lift = Math.sin(Math.min(1, value / .12) * Math.PI / 2)
-      column.style.setProperty('--coil', String(lift * (.45 + .55 * Math.sqrt(value))))
+      drawCoil(column, value)
     }
     draw(progress.current)
     const movement = animate(progress.current, destination, {
-      delay: settling && !empty ? .1 : 0,
-      duration: (empty ? .14 : closing ? .4 : .44) * Math.abs(destination - progress.current),
-      ease: [.42, .04, .3, 1],
+      delay: settling && !empty ? coilTiming.pause : 0,
+      duration: (empty ? .14 : closing ? coilTiming.wind : coilTiming.unwind) * Math.abs(destination - progress.current),
+      ease: coilTiming.ease,
       onUpdate: draw,
       onComplete: () => {
         if (closing) {
