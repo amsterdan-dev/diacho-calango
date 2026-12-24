@@ -1,44 +1,64 @@
-# Integração com o GitHub
+# Diacho Calango no GitHub
 
-[Voltar ao planejamento](../README.md)
+[Início](../README.md) · [Pastas e arquivos](#pastas-e-arquivos) · [Editor](editor.md)
 
-O GitHub guarda as notas e controla o acesso. A proposta é ler e gravar os arquivos diretamente no repositório, sem manter uma segunda cópia permanente das notas em um banco do app.
+**Estado atual.** O protótipo continua local. Este documento descreve a experiência proposta para GitHub.com. O primeiro teste de ponta a ponta será entrar com uma conta real, escolher um repositório autorizado e abrir uma nota já existente em leitura, sem produzir commits.
+
+**Decisões do produto.** Um workspace corresponde a um repositório, uma categoria a uma pasta de primeiro nível e uma nota a um arquivo Markdown. A criação começa em Geral. Não há notas na raiz nem subcategorias. Excluir uma categoria exclui suas notas. O compartilhamento segue o acesso ao repositório. O GitHub é a fonte dos arquivos e do histórico.
+
+**Proposta técnica.** O servidor do TanStack Start usará o token de usuário de um GitHub App. REST cuidará de identidade, instalações, descoberta e leitura da árvore Git. GraphQL consultará a branch e agrupará leituras de conteúdo. A mutação `createCommitOnBranch` publicará cada alteração confirmada em um commit, inclusive quando uma operação afetar vários arquivos. Para um repositório vazio, o primeiro commit pode usar a [API REST de conteúdo](https://docs.github.com/en/rest/guides/using-the-rest-api-to-interact-with-your-git-database).
 
 ## Da entrada ao primeiro workspace
 
-1. **Entrar com GitHub.** A pessoa autoriza o GitHub App a agir em seu nome. O app recebe um token de usuário e identifica a conta. [Fluxo de autorização do GitHub App](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
-2. **Encontrar repositórios.** Consultar `GET /user/installations` e, para cada instalação, `GET /user/installations/{installation_id}/repositories`. A lista inclui repositórios compartilhados aos quais a pessoa tem acesso explícito. [API de instalações](https://docs.github.com/en/rest/apps/installations).
-3. **Conectar outro repositório.** Se necessário, orientar o responsável a instalar o GitHub App na conta proprietária ou ajustar a seleção de repositórios da instalação existente. Recomendar selecionar só os repositórios de notas. Ao retornar, consultar a lista de novo. [Instalação e seleção de repositórios](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party).
-4. **Abrir o workspace.** Mostrar `proprietário/repositório` para distinguir nomes iguais. Usar a branch padrão do repositório. O app não cria commits durante o login ou a listagem de repositórios.
+1. **Entrar com GitHub.** A pessoa autoriza o app a agir em seu nome. A conta ativa vem de `GET /user`. Login e instalação são ações independentes. A autorização de uma conta por si só não conecta repositórios. [Autorização do GitHub App](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
+2. **Encontrar workspaces.** Listar as instalações e os repositórios acessíveis àquela conta, incluindo os compartilhados. Separar os já conectados dos disponíveis para conectar. Mostrar sempre `proprietário/repositório` e visibilidade. Um colega autorizado pode conectar o repositório que o responsável já selecionou na instalação. [Instalações e repositórios acessíveis](https://docs.github.com/en/rest/apps/installations).
+3. **Autorizar um repositório ausente.** Encaminhar ao GitHub para instalar o app ou ajustar a seleção, preferindo **Only select repositories**. Se a organização exigir aprovação, mostrar o estado de espera e permitir atualizar a lista. Manter os demais repositórios selecionados. [Instalação do GitHub App](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party).
+4. **Confirmar o destino.** Ao voltar, validar de novo instalação, identidade, repositório, branch padrão e visibilidade. Exibir o nome completo inclusive se houver dois repositórios chamados `escola`. A tela de retorno nunca cria um workspace ou um commit sozinha. [Validação da URL de configuração](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-setup-url).
+5. **Abrir.** A home conserva as capas e o acesso explícito pelo nome. A rota `/workspaces/$workspaceId` usa um identificador estável. O cabeçalho e o editor identificam o destino. A busca e as URLs diretas passam pela mesma autorização.
 
-O login identifica a pessoa. A instalação define em quais repositórios o app pode trabalhar. Se a dona de `escola` já instalou o app para esse repositório, um colega com acesso pode entrar e autorizar a própria conta sem repetir a instalação.
+## Criar ou conectar
 
-### Criação guiada sem acesso administrativo
+| Caminho | O que a pessoa vê | Efeito no repositório |
+| --- | --- | --- |
+| Criar workspace | Escolhe nome e animal. O app abre [o formulário do GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository) com `name` e `visibility=private` preenchidos. A pessoa confirma no GitHub e volta para selecionar o repositório. | Só o GitHub cria o repositório. Antes de gravar, o app mostra os arquivos a incluir e solicita confirmação. |
+| Conectar existente | Escolhe entre os repositórios autorizados. A prévia indica as categorias, notas reconhecidas e arquivos ignorados. | Conectar registra uma preferência da conta. Ler ou listar nunca adiciona arquivos. Se faltarem arquivos de configuração, há uma ação separada para inicializar. |
+| Abrir compartilhado | Confere proprietário, visibilidade, capa e acesso efetivo. | Reutiliza o formato já existente. Sem permissão de escrita, mantém leitura e busca e oculta ou desativa ações de alteração. |
 
-1. Ao escolher **Criar workspace**, a pessoa informa um nome, como `escola`. O app abre em outra aba o [formulário de criação do GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository) com os parâmetros `name=escola&visibility=private`. A pessoa revisa e confirma os dados no GitHub.
-2. Na aba do app, **Continuar** verifica se o novo repositório já está acessível. Caso falte autorização, orientar a pessoa a escolher **Only select repositories** e adicionar o novo repositório à instalação. Preservar os demais workspaces selecionados.
-3. Ao retornar, atualizar a lista de repositórios permitidos. Conferir o proprietário, o nome e a visibilidade que o GitHub informa, pois a pessoa pode ter mudado os dados no formulário. Se o repositório for público, avisar que qualquer pessoa poderá ler as notas antes de habilitar a gravação.
-4. Mostrar **Conectar e criar Geral** quando for preciso inicializar a categoria. Se a pessoa cancelar, manter os arquivos intactos. **Conectar existente** segue o mesmo fluxo a partir da verificação de acesso.
+Recomendar um repositório privado dedicado às notas. A preferência de privacidade no formulário é uma sugestão. Usar o valor devolvido pelo GitHub. Pedir ciência explícita antes de gravar em repositório público e repetir o aviso se a visibilidade mudar. Em organizações, sinalizar também a visibilidade interna. Repositórios arquivados ficam em leitura.
+
+Para um workspace novo, **Conectar e criar Geral** mostra `geral/.gitkeep` e `.diacho-calango/workspace.json`. Em repositório existente, a inicialização mantém todos os arquivos e mostra somente as adições necessárias. Uma pasta Geral existente é reutilizada. Se existir um arquivo chamado `geral` no lugar da pasta, a inicialização para e explica a colisão. Sem permissão ou sem confirmação, é possível navegar pelas notas existentes e ver Geral virtual quando a biblioteca ainda está vazia.
 
 ## Permissões e compartilhamento
 
-Usar o **token do usuário** no servidor do TanStack Start. O GitHub aplica as permissões que a pessoa e o app têm em comum. Manter as credenciais fora do navegador, tratar expiração e interromper as operações quando o acesso for revogado. [Permissões dos tokens de usuário](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) e [boas práticas para GitHub Apps](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/best-practices-for-creating-a-github-app).
+O acesso efetivo depende da conta e da instalação. Cada operação do usuário usa a sua credencial no servidor. A seleção de repositórios e os controles visuais complementam as verificações do GitHub. [Permissões dos tokens de usuário](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
 
-| Permissão do repositório | Acesso proposto | Finalidade |
+| Permissão do GitHub App | Nível proposto para o produto | Uso |
 | --- | --- | --- |
-| `Metadata` | Leitura | [Identificar os repositórios acessíveis](https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-user-access-token), sua visibilidade e a branch padrão. |
-| `Contents` | Leitura e escrita | [Listar, abrir, criar, editar e excluir arquivos](https://docs.github.com/en/rest/repos/contents) de notas e manter os marcadores de categoria. |
-| `Administration` | Nenhum | A pessoa confirma a criação de repositórios e gerencia os convites no GitHub. |
+| `Metadata` | Leitura | Identidade do repositório, visibilidade e branch. |
+| `Contents` | Leitura na primeira prova, leitura e escrita para o CRUD | Ler notas e configurações. Ao habilitar escrita, publicar commits nos caminhos permitidos. |
+| `Administration` e `Workflows` | Nenhum | A instalação, a administração do repositório e os convites ficam no GitHub. O app ignora `.github/`. |
 
-### Acesso dos colegas
+A permissão `Contents` cobre o repositório inteiro. O servidor restringirá cada caminho pelas [regras de pastas e arquivos](#pastas-e-arquivos). O teste com um GitHub App de desenvolvimento deve confirmar as permissões efetivas de cada operação GraphQL, como orienta o [guia de permissões](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app). Uma instalação que ainda não aprovou a escrita continua em leitura.
 
-| Situação | Consequência para as notas |
+**Compartilhar** abre o gerenciamento de colaboradores no GitHub. Copiar um link de uma nota privada não concede acesso. Criar repositórios ou convidar pela API exigiria acesso administrativo de escrita. [Criação via REST](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user) e [convites via REST](https://docs.github.com/en/rest/collaborators/collaborators#add-a-repository-collaborator).
+
+| Origem do repositório | Consequência |
 | --- | --- |
-| [Repositório pessoal privado](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository) | Quem aceita o convite de colaborador recebe permissão de escrita. O GitHub não oferece o papel de colaborador somente para leitura nesse caso. |
-| [Repositório de organização](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) | A organização pode conceder papéis diferentes. Desativar as ações de edição para quem só puder ler. |
-| [Repositório público](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories) | Qualquer pessoa na internet pode ler os arquivos pelo GitHub. Sinalizar isso antes de salvar conteúdo. |
+| [Pessoal privado](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository) | O colaborador aceito recebe escrita. Para oferecer um papel apenas de leitura, considerar uma organização. |
+| [Organização](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) | Papéis, políticas e regras da branch podem limitar a escrita. A API tem a palavra final. |
+| [Público](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories) | Os arquivos e o histórico são públicos, mesmo se a home do app exigir login. |
 
-**Proposta para os convites.** Abrir o [gerenciamento de colaboradores no GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository). Copiar um link para uma nota privada não concede acesso. Para [convidar colaboradores pela API](https://docs.github.com/en/rest/collaborators/collaborators#add-a-repository-collaborator) ou [criar repositórios pessoais pela API](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user), precisaríamos solicitar também `Administration` com escrita.
+## Como a interface local muda
+
+| Controle atual | Comportamento proposto no modo GitHub |
+| --- | --- |
+| Nome e capa do workspace | Alterar o nome de exibição e a chave do animal no arquivo compartilhado. Mostrar o nome real do repositório para distinguir destinos. Renomear o repositório continua no GitHub. |
+| Excluir workspace | Trocar por **Desconectar deste perfil**. Retirar da home e da busca desta conta, limpar o cache e preservar repositório, instalação, arquivos e acesso dos colegas. Reconectar deve ser possível. |
+| Categorias | Manter criação, renomeação e exclusão com confirmação. Renomear move as notas no mesmo commit. Excluir informa quantidade e destino, preserva arquivos alheios e protege a última categoria. |
+| Grade de notas | A ordem é compartilhada. Uma nova nota entra no início. Arrastar só grava ao soltar ou confirmar com o teclado, se a ordem mudou. |
+| Perfil | Identidade e avatar vêm da conta ativa. Um apelido, se mantido, é uma preferência individual do app. Sair encerra a sessão. |
+| Ctrl + K | Buscar aqui ou em todos os workspaces conectados da conta, agrupando por origem. Mostrar a cobertura parcial durante o carregamento. Ao abrir, revalidar o acesso e recalcular os destaques sobre o texto atual. |
+| Editor | Preservar o Plate, as animações e os controles shadcn/ui. Usar Markdown original quando a conversão visual puder perder conteúdo. |
 
 ## Pastas e arquivos
 
@@ -52,15 +72,15 @@ A permissão `Contents` abrange o repositório. Por isso, vale recomendar um rep
 
 ## Salvamento e conflitos
 
-O [salvamento manual e o automático a cada 30 segundos](editor.md) passam pela mesma rotina. A [API de conteúdo de repositórios](https://docs.github.com/en/rest/repos/contents) identifica a versão do arquivo pelo SHA do conteúdo recebido na leitura.
+**Salvar**, **Ctrl+S**, **⌘S**, o ciclo de **30 segundos** e a tentativa de fechar usam a mesma rotina. Abrir, selecionar texto, trocar a categoria ou aguardar sem alterações não produz commit. A interface só mostra **Salvo** após confirmação da versão enviada. Se houve nova digitação, o rascunho mais recente continua pendente. A nota nova só retorna ao início da lista quando a criação estiver confirmada.
 
-| Operação | Como usar a API |
-| --- | --- |
-| Listar ou abrir | Usar `GET /repos/{owner}/{repo}/contents/{path}`. Ao abrir uma nota, guardar o SHA junto ao rascunho. |
-| Criar | Usar `PUT` no novo caminho, com conteúdo e mensagem de commit, sem SHA de arquivo anterior. |
-| Editar | Usar `PUT` com o SHA da versão aberta pela pessoa. Atualizar o SHA após a confirmação do GitHub. |
-| Excluir | Usar `DELETE` com o SHA da versão que a pessoa confirmou excluir e uma mensagem de commit. |
+**Exemplo.** Ana e Bia abrem `quimica/eletrons.md`. Ana salva. Se Bia alterar a mesma nota, a gravação para e seu texto permanece no editor para comparar com a versão publicada, copiar, guardar como nova nota ou recarregar após confirmação. Se Ana alterou apenas outra nota, o servidor pode reaplicar a intenção de Bia depois de conferir todas as versões relevantes.
 
-**Exemplo de conflito.** Ana e Bia abrem `eletrons.md`. Ana salva primeiro. Quando o salvamento automático de Bia tenta gravar, o arquivo já mudou. Pausar o salvamento automático dessa nota, preservar o texto de Bia no editor, mostrar a versão de Ana e permitir que Bia compare os textos ou salve uma cópia com outro nome. Nunca repetir a gravação automaticamente com o SHA mais recente.
+Com falha de rede, resposta incerta, branch protegida ou perda de acesso, preservar o rascunho em memória, interromper a saída automática e oferecer recuperação. Não publicar em outra conta, branch ou workspace. Fechar a aba sem salvar pode descartar esse texto. O modo GitHub não enviará automaticamente as notas do protótipo local.
 
-Se a rede falhar ou as [regras da branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) impedirem a gravação direta, manter o rascunho aberto e explicar o motivo. Só exibir **Salvo** quando o GitHub confirmar a alteração.
+## Decisões propostas para validar no piloto
+
+- Nome de exibição, animal, categorias e ordem são compartilhados. A conexão e o apelido pertencem à conta.
+- Alterar o título de uma nota mantém o caminho. Novas notas usam um título Markdown e as existentes conservam seu formato até uma alteração explícita.
+- A primeira versão aceita gravação direta na branch padrão. Quando a política exigir pull request, oferecer leitura e cópia do rascunho. Um fluxo de revisão poderá vir depois.
+- O piloto mira GitHub.com. Sincronização offline permanente, edição simultânea em tempo real, importação em massa e GitHub Enterprise Server ficam para etapas posteriores.
