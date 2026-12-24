@@ -1,3 +1,4 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { memo, useRef, useState, type RefObject } from 'react'
 import {
   closestCenter, DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor,
@@ -6,7 +7,6 @@ import {
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { ChevronRight, X } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Item, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
@@ -80,7 +80,7 @@ function OverviewCard({ note, sheet, activeId, onOpen, moving, reduced, single }
 export function NoteOverview({ space, category, stage, activeId, sheet, onOpen, onClose, onReorder }: Props) {
   const { notes } = category
   const { storageError } = useLibrary()
-  const reduced = !!useReducedMotion()
+  const reduced = useReducedMotion()
   const trigger = useRef<HTMLElement | null>(null)
   const [drag, setDrag] = useState<SummaryProps | null>(null)
   const { surface, phase, close } = useOverviewMotion(stage, onClose)
@@ -146,7 +146,7 @@ export function NoteOverview({ space, category, stage, activeId, sheet, onOpen, 
             <SortableContext items={notes} strategy={rectSortingStrategy}>
               <ItemGroup className="overview-grid" aria-label="Notas da categoria" inert={phase !== 'open'}>
                 {notes.map(note => (
-                  <OverviewCard key={note.id} note={note} activeId={activeId} sheet={sheet} onOpen={onOpen}
+                  <OverviewCard key={note.id} note={note} activeId={activeId} sheet={sheet} onOpen={note => { if (!drag) onOpen(note) }}
                     moving={phase !== 'open'} reduced={reduced} single={notes.length === 1} />
                 ))}
               </ItemGroup>

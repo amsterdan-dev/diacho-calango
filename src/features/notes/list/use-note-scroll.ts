@@ -43,10 +43,11 @@ export function useNoteScroll() {
     const measure = () => {
       const { clientWidth: width, clientHeight: height } = container
       scrolling.resize(height)
-      const next = scrolling.room && width && 'SVGFEDisplacementMapElement' in window
+      const next = scrolling.room && scrolling.last > scrolling.room && width && 'SVGFEDisplacementMapElement' in window
         ? width + 'x' + height : ''
       if (size !== next) {
         size = next
+        if (!next) filter.querySelectorAll('feImage').forEach(image => image.removeAttribute('href'))
         bend = next ? paperRoll(filter, width, height) : undefined
         container.style.filter = bend ? 'url(#' + filter.id + ')' : ''
         container.toggleAttribute('data-roll', !!bend)

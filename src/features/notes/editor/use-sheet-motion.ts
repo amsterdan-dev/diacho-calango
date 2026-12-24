@@ -1,5 +1,6 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { animate, useReducedMotion } from 'motion/react'
+import { animate } from 'motion/react'
 import { prepareNoteArrival } from '../list/note-scrolling'
 import { clearCoil, coilTiming, drawCoil } from '../paper/paper-coil'
 

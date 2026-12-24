@@ -1,5 +1,6 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { animate, cubicBezier, useReducedMotion } from 'motion/react'
+import { animate, cubicBezier } from 'motion/react'
 
 const ease = cubicBezier(.32, .04, .23, 1)
 const clamp = (value: number) => Math.max(0, Math.min(1, value))

@@ -1,5 +1,6 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { useEffect, useEffectEvent, useRef, type Ref } from 'react'
-import { animate, AnimatePresence, usePresence, useReducedMotion } from 'motion/react'
+import { animate, AnimatePresence, usePresence } from 'motion/react'
 import { Ellipsis, Pencil, SquarePen, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
