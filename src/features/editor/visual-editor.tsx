@@ -1,26 +1,23 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
-import { BasicBlocksPlugin, BasicMarksPlugin } from '@platejs/basic-nodes/react'
+import { BasicBlocksPlugin, BoldPlugin, CodePlugin, ItalicPlugin, StrikethroughPlugin } from '@platejs/basic-nodes/react'
 import { CodeBlockPlugin } from '@platejs/code-block/react'
 import { DndScroller } from '@platejs/dnd'
 import { IndentPlugin } from '@platejs/indent/react'
-import { MarkdownPlugin } from '@platejs/markdown'
+import { markdown, fromMarkdown, serializeDraft } from './markdown'
+import { keyboard } from './keyboard'
 import { TablePlugin } from '@platejs/table/react'
 import { KEYS, type TRange } from 'platejs'
 import { Plate, PlateContent, usePlateEditor } from 'platejs/react'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { TouchBackend } from 'react-dnd-touch-backend'
-import remarkGfm from 'remark-gfm'
 import { blockComponents, draggable, links, lists } from './blocks'
 import { BlockMenu, blockMenuPlugin } from './block-menu'
 import { SelectionTools } from './selection-tools'
 import { searchDecorator, searchMatch, useLargeHighlights } from './search-matches'
 
-const markdown = MarkdownPlugin.configure({
-  options: { remarkPlugins: [remarkGfm], remarkStringifyOptions: { bullet: '-' } },
-})
 const indent = IndentPlugin.configure({
-  inject: { targetPlugins: [KEYS.p, ...KEYS.heading] },
+  inject: { targetPlugins: [KEYS.p, ...KEYS.heading], excludeBelowPlugins: [KEYS.table] },
   options: { offset: 24 },
 })
 
@@ -29,7 +26,7 @@ type Props = {
   term?: string
   workspace: string
   viewport: React.RefObject<HTMLDivElement | null>
-  onChange: (value: string) => void
+  onChange: (value: string | null) => void
   onError: () => void
 }
 
@@ -39,16 +36,11 @@ export default function VisualEditor({ initial, term, workspace, viewport, onCha
   const decorate = useMemo(() => term ? searchDecorator(term) : undefined, [term])
   const editor = usePlateEditor({
     plugins: [
-      BasicBlocksPlugin, BasicMarksPlugin, CodeBlockPlugin, TablePlugin, indent, lists, links,
-      draggable, markdown, searchMatch, blockMenuPlugin(setMenu),
+      BasicBlocksPlugin, BoldPlugin, CodePlugin, ItalicPlugin, StrikethroughPlugin, CodeBlockPlugin, TablePlugin, indent, lists, links,
+      draggable, markdown, searchMatch, blockMenuPlugin(setMenu), keyboard,
     ],
     override: { components: blockComponents },
-    value: editor => {
-      const value = editor.getApi(MarkdownPlugin).markdown.deserialize(initial, {
-        onError: () => queueMicrotask(onError),
-      })
-      return value.length ? value : [editor.api.create.block()]
-    },
+    value: editor => fromMarkdown(editor, initial, onError),
   })
 
   useLargeHighlights(viewport, term)
@@ -67,11 +59,22 @@ export default function VisualEditor({ initial, term, workspace, viewport, onCha
   }, [term, viewport])
   return (
     <DndProvider backend={touch ? TouchBackend : HTML5Backend} options={touch ? { enableMouseEvents: true } : undefined}>
-      <Plate editor={editor} onValueChange={() => {
-        const value = editor.getApi(MarkdownPlugin).markdown.serialize({ preserveEmptyParagraphs: false })
-        onChange(value.replace(/\n$/, ''))
-      }}>
+      <Plate editor={editor} onValueChange={() => onChange(serializeDraft(editor))}>
         <PlateContent className="note-text" aria-label="Conteúdo da nota" decorate={decorate}
+          onKeyDownCapture={event => {
+            if (event.target !== event.currentTarget || event.nativeEvent.isComposing) return
+            if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+              // Tab pode chegar antes de selectionchange sincronizar o clique com o Slate.
+              const selection = window.getSelection()
+              if (selection?.anchorNode && event.currentTarget.contains(selection.anchorNode)) {
+                const range = editor.api.toSlateRange(selection, { exactMatch: false, suppressThrow: true })
+                if (range) editor.tf.select(range)
+              }
+              if (editor.tf.tab({ reverse: event.shiftKey })) event.preventDefault()
+              event.stopPropagation()
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'u') event.preventDefault()
+          }}
           placeholder="Digite / para escolher um bloco…" />
         <DndScroller containerRef={viewport} height={55} />
         <SelectionTools workspace={workspace} />

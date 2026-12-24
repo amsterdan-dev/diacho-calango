@@ -62,6 +62,11 @@ function changeBlock(editor: PlateEditor, type: string) {
     return
   }
 
+  if (node.listStyleType === type) return
+  if (type === KEYS.codeBlock) {
+    // Os nós de link não têm representação dentro de código. Preserve o rótulo.
+    editor.tf.unwrapNodes({ at: path, match: { type: KEYS.link } })
+  }
   if (node.listStyleType) editor.tf.unsetNodes(['indent', 'listStyleType', 'listStart', 'checked'], { at: path })
   editor.tf.setNodes({ type: KEYS.p }, { at: path })
   switch (type) {
