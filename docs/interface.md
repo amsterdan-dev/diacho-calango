@@ -21,6 +21,7 @@
 | Categorias | `Button`, `DropdownMenu` e `Separator` para as setas, o índice e o indicador da categoria atual |
 | Busca | `Button`, `KbdGroup`, `Kbd`, `Dialog`, `ToggleGroup`, `ToggleGroupItem`, `Command`, `CommandInput`, `CommandList`, `CommandGroup` e `CommandItem` |
 | Lista e leitura | `ScrollArea`, `ItemGroup`, `Item`, `ItemContent`, `ItemHeader`, `ItemTitle`, `ItemDescription`, `ItemActions`, `DropdownMenu` e `Empty` |
+| Visão geral | `Button`, `Dialog`, `DialogTitle`, `DialogClose`, `ScrollArea`, `ItemGroup`, `Item`, `ItemTitle` e `ItemDescription` |
 | Criação e edição de nomes | `Dialog`, `Field`, `FieldLabel`, `FieldError`, `Input` e `Button` |
 | Exclusão, erros e carregamento | `AlertDialog`, `Alert` e `Skeleton` |
 | Modal de escrita | `Dialog`, `DialogContent`, `DialogTitle`, `DialogClose`, `ScrollArea`, `Textarea` e `Button` |
@@ -84,6 +85,21 @@ Cada categoria começa no topo.
 
 Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
 
+### Visão geral
+
+[Ver no computador](visao-geral.png) · [Ver no celular](visao-geral-celular.png)
+
+**Visão geral**, ao lado de **Nova nota**, distribui as folhas da categoria atual em [uma grade de tela inteira](../src/components/note-overview.tsx). Cada folha mostra posição, título e trecho do texto. A grade tem quatro colunas em telas largas, três até 1240 px e duas até 900 px. O cabeçalho mantém o workspace, a categoria e a quantidade de notas à vista.
+
+- Clique ou toque na folha para editar. Ao fechar o editor, você volta ao mesmo ponto da grade.
+- Arraste a folha até a posição desejada. Segure junto à borda superior ou inferior para percorrer outras linhas. No celular, um toque prolongado inicia o arraste e deslizar de imediato rola a grade.
+- Com a folha em foco, **Enter** abre o editor. Para mover a folha, pressione **Espaço**, escolha a posição com as setas e confirme com **Espaço**. **Esc** cancela o movimento.
+- Os números acompanham o arraste. Soltar grava a ordem no armazenamento local da categoria e atualiza a lista sem mudar a data das notas. Se a categoria estiver vazia, o botão da grade fica desativado.
+
+**X** ou **Esc** volta à lista. O [Motion](../src/hooks/use-overview-motion.ts) mede as posições nas duas vistas a cada troca. A sequência de saída começa pelas últimas folhas da nova ordem. Só as folhas visíveis em pelo menos uma das vistas participam da animação, que dura até 800 ms. Com movimento reduzido, a troca é imediata. Os [testes da grade](../tests/overview.spec.ts) cobrem a sequência, o teclado, o toque e a ordem após recarregar.
+
+As capturas mostram uma categoria de teste no Chrome com as 45 notas de demonstração e mais cinco exemplos. Os workspaces iniciais continuam com cinco notas por categoria.
+
 ### Busca por notas
 
 [Ver no computador](busca.png) · [Ver no celular](busca-celular.png)
@@ -140,6 +156,8 @@ Ao confirmar **Excluir**, o app remove a nota do armazenamento local. O [compone
 
 O foco passa para a nota seguinte ou, ao excluir a última da lista, para a anterior. Se a categoria ficar vazia, **Criar primeira nota** aparece assim que o rolo desaparece. Com movimento reduzido, a lista muda imediatamente. Os [testes de exclusão](../tests/delete-note.spec.ts) verificam também o cancelamento e a posição das folhas no computador e no celular.
 
-## Exceção atual
+## Exceções atuais
 
 A [área de edição](editor.md) precisa converter Markdown em texto formatado editável e preservar a formatação ao salvar. O catálogo não oferece um editor visual de Markdown. O Plate cuida do texto editável, da seleção, do posicionamento da barra flutuante, da conversão de Markdown e da movimentação de blocos com React DnD. Os campos e comandos visíveis usam shadcn/ui.
+
+Na visão geral, o dnd-kit cuida da reordenação em duas dimensões por mouse, toque e teclado, incluindo a rolagem nas bordas. O shadcn/ui fornece as folhas, os botões e o diálogo.

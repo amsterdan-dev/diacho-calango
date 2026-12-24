@@ -8,7 +8,9 @@ Use Node.js 24 ou superior e npm. Na pasta do projeto, execute `npm ci` e depois
 
 Os workspaces **Pessoal**, **Trabalho** e **Estudos** começam com três categorias de cinco notas cada. Na página inicial, role a tela até o workspace desejado e clique no nome à direita. Dentro dele, use as setas horizontais para mudar de categoria. O nome da categoria abre o índice, onde você também pode criar outra. O botão **Ctrl + K** no cabeçalho abre a [busca por notas](docs/interface.md#busca-por-notas). Escolha **Neste workspace** para pesquisar todas as categorias ou **No site todo** para ver resultados agrupados por workspace. Na home, a busca já abrange todos os workspaces.
 
-Clique em uma folha de caderno para expandi-la e escrever. **Esc**, o **×** ou um clique fora do editor devolvem a folha à lista. **Salvar**, **Ctrl+S** ou **⌘S** gravam a edição, e o app também verifica se há alterações a cada 30 segundos.
+Ao lado de **Nova nota**, abra a [Visão geral](docs/interface.md#visão-geral) para ver todas as folhas da categoria em uma grade numerada. Segure e arraste uma folha para mudar sua posição. A ordem fica salva neste navegador. **×** ou **Esc** retorna à lista.
+
+Clique em uma folha de caderno para expandi-la e escrever. **Esc**, o **×** ou um clique fora do editor devolvem a folha à lista ou à grade de onde ela saiu. **Salvar**, **Ctrl+S** ou **⌘S** gravam a edição, e o app também verifica se há alterações a cada 30 segundos.
 
 Para testar o editor, abra **Pessoal → Geral → Viagem para Paraty**. A versão inicial tem três parágrafos. Arraste a alça de seis pontos à esquerda de um parágrafo para mudar a ordem. Selecione texto para ver as opções de formatação ou pressione **Enter** e digite `/` para escolher outro tipo de bloco.
 

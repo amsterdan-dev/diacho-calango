@@ -16,6 +16,8 @@
 
 **ROLAGEM** As folhas passam por uma esteira vertical. Pautas, texto, furos e controles se curvam juntos nas extremidades, com sombra na dobra. O centro é plano e nítido. O toque acompanha o dedo. Os impulsos da roda se somam. Uma margem do tamanho da área de leitura em cada ponta permite que as folhas saiam de vista e voltem quando o gesto termina. Com movimento reduzido, a rolagem é nativa e só as bordas se misturam ao fundo.
 
+**VISÃO GERAL** O botão de grade ao lado de **Nova nota** distribui as folhas da categoria em tela cheia sobre o mesmo céu. Cada folha traz a posição, o título e uma prévia pautada. Arrastar muda a ordem, tocar abre o editor. Ao fechar a grade, as últimas folhas voltam primeiro e a lista mantém a nova ordem.
+
 **EXCLUSÃO** Depois da confirmação, apenas a folha excluída enrola até os furos e desaparece. As seguintes sobem juntas, preservando o tamanho do papel e o espaçamento. A categoria vazia aparece quando o último rolo some.
 
 **FORM** seed: none (pinned) “repita o header do site”, “<- quimica -> 4”, “quero a segunda. que tem os buraquinho de folha de caderno”, “a animação inversa tbm tem que existir”.

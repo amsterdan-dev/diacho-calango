@@ -47,6 +47,7 @@ components:
 **A lista é o espaço de leitura.** O desenho de referência orienta a divisão entre navegação e notas. As cores e a fonte registram a versão atual do protótipo e podem mudar.
 
 - Cada nota mostra o título e o conteúdo na mesma coluna.
+- Ao lado de **Nova nota**, o botão **Visão geral** abre a [grade numerada](docs/interface.md#visão-geral). As folhas preservam os furos, as pautas e o tom do workspace. A posição de cada uma acompanha o arraste e as últimas voltam primeiro ao fechar.
 - As categorias aparecem como texto na barra superior.
 - **Ctrl + K** abre a [busca](docs/interface.md#busca-por-notas) no cabeçalho. A cor e o animal identificam cada grupo de notas. O nome do workspace acompanha a rolagem. Ao abrir um resultado, o editor mantém o destaque amarelo no título e no texto e leva a pessoa à primeira ocorrência.
 
