@@ -42,7 +42,7 @@ test('uma seção por tela e entrada explícita pelo nome, com retorno à mesma 
   await expect(page.getByText('Pessoal', { exact: true })).toHaveCount(0)
   await page.reload()
   await expect(page.locator('.workspace-name')).toHaveText('Estudos')
-  await page.getByRole('link', { name: 'Workspaces' }).click()
+  await page.getByRole('link', { name: 'Workspaces', exact: true }).click()
   await currentPage(page, 'Estudos')
   await page.keyboard.press('ArrowUp')
   await currentPage(page, 'Trabalho')
@@ -80,7 +80,7 @@ test('no celular a escolha fica centralizada e o nome acompanha a escrita', asyn
   await page.getByRole('button', { name: 'Nova nota', exact: true }).click()
   await expect(page.locator('.editor-location')).toContainText('Trabalho')
   await page.getByRole('button', { name: 'Fechar editor' }).click()
-  await page.getByRole('link', { name: 'Workspaces' }).click()
+  await page.getByRole('link', { name: 'Workspaces', exact: true }).click()
   await currentPage(page, 'Trabalho')
 })
 
@@ -127,7 +127,22 @@ for (const { width, height, name, file, reduced } of [
     const notes = await page.locator('.note').first().boundingBox()
     if (width > height) expect(notes!.x).toBeGreaterThan(width / 2)
     else expect(notes!.y).toBeGreaterThan(rect!.y + rect!.height)
-    await page.getByRole('link', { name: 'Workspaces' }).click()
+    const back = page.getByRole('link', { name: 'Voltar aos workspaces' })
+    const button = (await back.boundingBox())!
+    const heading = (await page.locator('.workspace-name').boundingBox())!
+    expect(button.y + button.height / 2).toBeCloseTo(heading.y + heading.height / 2, 0)
+    expect(button.x + button.width).toBeLessThan(heading.x)
+    if (width > height) {
+      const logo = (await page.locator('.picker-brand').boundingBox())!
+      expect(button.x).toBeCloseTo(logo.x, 0)
+      expect(button.y).toBeGreaterThan(logo.y + logo.height)
+      expect(button.y + button.height).toBeLessThan((await page.locator('.workspace-cover').boundingBox())!.y)
+      await expect(back.locator('span')).toBeVisible()
+    } else {
+      await expect(back.locator('span')).toBeHidden()
+      await expect(back.locator('svg')).toBeVisible()
+    }
+    await back.click()
     await currentPage(page, name)
     await expect.poll(() => cover.boundingBox()).toEqual(rect)
   })
@@ -137,7 +152,7 @@ test('um endereço desconhecido não abre nenhuma outra coleção', async ({ pag
   await page.goto('/workspaces/ausente')
   await expect(page.getByText('Workspace não encontrado')).toBeVisible()
   await expect(page.locator('.editor,.note')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Workspaces' }).click()
+  await page.getByRole('link', { name: 'Workspaces', exact: true }).click()
   await expect(page.locator('.home-intro')).toBeInViewport({ ratio: .999 })
 })
 

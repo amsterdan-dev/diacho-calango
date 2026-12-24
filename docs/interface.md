@@ -76,9 +76,13 @@ Ao abrir o workspace, o nome da seção desaparece, o seletor sobe e a coluna de
 
 Os títulos das notas usam Instrument Serif. Imbue identifica o workspace, o seletor e as datas. As prévias e o corpo do editor usam Geist. O cabeçalho da folha aberta mantém o workspace, a categoria e o estado do salvamento à vista durante a rolagem.
 
-A marca do cabeçalho leva de volta ao seletor de workspaces. O controle central percorre as categorias horizontalmente. A linha sob o nome indica a posição da categoria ativa. O nome abre o índice e a ação **Nova categoria**. A primeira categoria desativa a seta para a esquerda. A última desativa a seta para a direita.
+O botão **Voltar aos workspaces** fica abaixo da marca, na altura do nome do workspace. Em telas verticais ou muito baixas, a seta fica ao lado do título. Tanto ela quanto a marca levam de volta à mesma capa na home.
+
+O controle central percorre as categorias horizontalmente. A linha sob o nome indica a posição da categoria ativa. O nome abre o índice e a ação **Nova categoria**. A primeira categoria desativa a seta para a esquerda. A última desativa a seta para a direita.
 
 Cada categoria começa no topo.
+
+Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
 
 ### Busca por notas
 
@@ -129,8 +133,6 @@ Ao clicar na folha, o [Motion](../src/hooks/use-sheet-motion.ts) expande a área
 O salvamento manual e o automático mantêm as folhas no lugar enquanto o editor está aberto. Ao fechar com alterações, o app salva a nota. Se ela for nova, a [lista desliza até o início](../src/lib/note-scrolling.ts) e abre espaço na primeira posição enquanto o editor encolhe. A lista para um pouco antes de a folha se encaixar e receber o foco. O movimento dura de 460 a 760 ms conforme a distância. Se a categoria estava vazia, a folha vai direto para a primeira posição.
 
 Ao editar uma nota existente, a lista preserva a posição de leitura. Se a folha de destino estiver fora da área visível, a transição dura 200 ms. Com movimento reduzido, a nova nota assume a primeira posição imediatamente. Os [testes de criação](../tests/new-note.spec.ts) cobrem a abertura, o retorno à lista e a interrupção por Esc.
-
-Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
 
 ### Exclusão de uma nota
 

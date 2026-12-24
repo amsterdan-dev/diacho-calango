@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Plus, SquarePen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -56,6 +57,11 @@ export function NoteTools({ name, closing, onNew }: NoteToolsProps) {
   return (
     <div className="note-tools" inert={closing}>
       <div className="notebook-heading">
+        <Button asChild variant="ghost" className="workspace-back">
+          <Link to="/" resetScroll={false} aria-label="Voltar aos workspaces" title="Voltar aos workspaces">
+            <ArrowLeft aria-hidden="true" /><span>Voltar aos workspaces</span>
+          </Link>
+        </Button>
         <h1 className="workspace-name" data-long={name.length > 18}>{name}</h1>
         <Button variant="ghost" className="new-note" aria-label="Nova nota" onClick={onNew}>
           <SquarePen /><span>Nova nota</span>

@@ -45,7 +45,7 @@ test('a troca de nome e capa aceita cancelar, valida duplicatas e persiste no wo
   const color = await page.locator('.notebook > .home-sky').evaluate(el => getComputedStyle(el).backgroundColor)
   await page.reload()
   await expect(page).toHaveTitle('Estúdio · Diacho Calango')
-  await page.getByRole('link', { name: 'Workspaces' }).click()
+  await page.getByRole('link', { name: 'Workspaces', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Estúdio' })).toBeInViewport()
   await expect(page.locator('.workspace-picker > .home-sky')).toHaveCSS('background-color', color)
 })

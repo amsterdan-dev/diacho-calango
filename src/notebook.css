@@ -7,6 +7,7 @@
 }
 .notebook .home-sky { z-index: -2; }
 .notebook-content {
+  position: relative;
   width: 50%;
   height: 100%;
   margin-left: auto;
@@ -35,21 +36,26 @@
   overflow-wrap: anywhere;
 }
 .workspace-name[data-long=true] { font-size: clamp(1.5rem, 2.35vw, 2.35rem); }
-.notebook-heading button {
+.notebook-heading [data-slot=button] {
   border-radius: 99px;
   height: 39px;
   color: inherit;
-}
-.notebook-heading button svg { width: 19px; height: 19px; }
-.notebook-heading .new-note {
   font: 430 1.27rem/1 var(--display);
   letter-spacing: .035em;
   text-transform: uppercase;
   background-color: #fffc;
   padding-inline: 20px;
 }
-.notebook-heading .new-note svg { width: 17px; height: 17px; }
-.notebook-heading button:hover { background: white; }
+.notebook-heading svg { width: 17px; height: 17px; }
+.notebook-heading [data-slot=button]:hover { background: white; }
+/* A coluna da capa tem a mesma largura da coluna de notas. */
+.workspace-back {
+  position: absolute;
+  left: calc(var(--edge) - 100%);
+}
+@media (prefers-reduced-motion: no-preference) and (orientation: landscape) and (height > 590px) {
+  .workspace-back { view-transition-name: workspace-back; }
+}
 .note-stage {
   position: relative;
   flex: 1;
@@ -462,13 +468,22 @@
   .notebook { padding-top: 42dvh; }
   .notebook-content { width: 100%; }
 }
+/* Mantém a linha de ações acima da capa em janelas largas e baixas. */
+@media (min-aspect-ratio: 8/5) and (590px < height <= 740px) {
+  .notebook { padding-top: calc(var(--inset) + var(--control) + clamp(8px, 15dvh - 80px, 4dvh)); }
+  .workspace-back:has(+ [data-long=true]) { align-self: flex-start; }
+}
 @container (max-width: 535px) {
   .notebook-heading { gap: 8px; }
-  .notebook-heading .new-note { font-size: 1.08rem; height: 36px; padding-inline: 14px; }
-  .notebook-heading .new-note svg { width: 16px; height: 16px; }
+  .notebook-heading [data-slot=button] { font-size: 1.08rem; height: 36px; padding-inline: 14px; }
+  .notebook-heading svg { width: 16px; height: 16px; }
   .workspace-name { font-size: 2.4rem; }
   .workspace-name[data-long=true] { font-size: 1.32rem; }
   .notes { gap: 21px; padding-top: 20px; }
+}
+@media (max-aspect-ratio: 1/1), (max-height: 590px) {
+  .notebook-heading .workspace-back { position: static; aspect-ratio: 1; padding: 0; }
+  .workspace-back span { display: none; }
 }
 @container (max-width: 318px) {
   .notebook-heading .new-note { width: 36px; padding: 0; }

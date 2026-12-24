@@ -49,7 +49,7 @@ test('a seção e o workspace usam a cor do animal e a mesma textura', async ({ 
   await page.getByRole('link', { name: space.name, exact: true }).click()
   await expect(page.locator('.notebook .home-sky')).toHaveCSS('background-color', expected)
   await expect(sky).toHaveCSS('background-image', texture)
-  await page.getByRole('link', { name: 'Workspaces' }).click()
+  await page.getByRole('link', { name: 'Workspaces', exact: true }).click()
   await expect(page.locator('.picker-index')).toHaveText(space.name)
   await expect(sky).toHaveCSS('background-color', expected)
 })
