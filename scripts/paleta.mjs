@@ -32,6 +32,8 @@ try {
       cover.dataset.icon = id
       const image = cover.querySelector('img')
       image.loading = 'eager'
+      image.removeAttribute('srcset')
+      image.removeAttribute('sizes')
       image.src = '/animais/' + id + '.webp'
       const caption = document.createElement('figcaption')
       const hex = document.createElement('small')

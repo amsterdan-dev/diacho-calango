@@ -1,7 +1,8 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react'
-import { motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
@@ -27,10 +28,11 @@ function Opening({ position, reduced }: ScrollScene) {
         </svg>
       </h1>
       <motion.div className="home-mascot" style={{ y: reduced ? 0 : drift }}>
-        <motion.img src="/calango.webp" width="1024" height="1536" fetchPriority="high" draggable={false}
+        <motion.img src="/calango.webp" srcSet="/calango-640.webp 640w, /calango.webp 1024w"
+          sizes="(max-aspect-ratio: 1/1) min(89vw, 47vh), min(37vw, 68vh)" width="1024" height="1536" fetchPriority="high" draggable={false}
           alt="Calango verde com pintas azuis e a cauda curvada sobre uma pedra alaranjada."
           initial={reduced ? false : { y: '8%', rotate: -3 }} animate={{ y: '0%', rotate: 0 }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }} />
+          transition={{ duration: reduced ? 0 : 1.1, ease: [0.16, 1, 0.3, 1] }} />
       </motion.div>
     </section>
   )
@@ -108,7 +110,7 @@ export function WorkspacePicker() {
   const initial = spaces.findIndex(space => space.id === lastSpaceId) + 1
   const [current, setCurrent] = useState(initial)
   const position = useMotionValue(initial)
-  const reduced = !!useReducedMotion()
+  const reduced = useReducedMotion()
   const count = spaces.length + 1
   const sky = useTransform(position, Array.from({ length: count }, (_, i) => i),
     ['#a7ccd9', ...spaces.map(space => animals[space.icon].color)])
@@ -131,6 +133,7 @@ export function WorkspacePicker() {
     const el = viewport.current
     if (!el) return
     const indexAtCenter = () => Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / el.clientHeight)))
+    if (reduced) scrollToSection(indexAtCenter())
     function track() {
       position.set(el!.scrollTop / el!.clientHeight)
       const index = indexAtCenter()
@@ -187,9 +190,9 @@ export function WorkspacePicker() {
   return (
     <main className="workspace-picker" aria-busy={!ready} data-workspace={spaces[current - 1]?.id ?? 'intro'}>
       <motion.div className="home-sky" aria-hidden="true" style={{ backgroundColor: sky }} />
-      <AppHeader onStart={() => scrollToSection(0)}>
+      {ready && <AppHeader onStart={() => scrollToSection(0)}>
         {spaces.length > 0 && <SectionNavigator current={current} spaces={spaces} goTo={scrollToSection} />}
-      </AppHeader>
+      </AppHeader>}
       {storageError && <div className="picker-warning"><StorageWarning /></div>}
       <ScrollArea viewportRef={viewport} className="workspace-scroll">
         <Opening position={position} reduced={reduced} />

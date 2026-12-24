@@ -35,7 +35,7 @@ A distribuição igual entre aves, insetos, mamíferos, peixes e répteis faz pa
 
 A [sugestão de capa](../src/features/covers/animals.ts) prioriza os animais livres e depois os menos usados. Em caso de empate, vale a ordem do registro. Com os três exemplos presentes, o [modal de criação](interface.md#novo-workspace) sugere a tartaruga-verde. A pessoa pode escolher outro animal, inclusive um já usado. A escolha confirmada fica no campo `icon` do workspace.
 
-O [script de miniaturas](../scripts/miniaturas.mjs) usa o Chrome local para gerar versões transparentes de até 384 × 288 px em [public/animais/miniaturas](../public/animais/miniaturas), com as proporções dos originais. A grade usa essas versões. A home e o workspace aberto usam a arte original. Alterar só a cor dispensa a geração de miniaturas.
+O [gerador de capas](../scripts/miniaturas.mjs) mantém as proporções e a transparência do original. A grade usa [miniaturas](../public/animais/miniaturas) de até 384 × 288 px. Na home e no workspace, o navegador escolhe entre a miniatura, a [versão média](../public/animais/medias) de até 896 × 672 px e o original. As [larguras](../src/features/covers/sizes.json) são geradas com o inventário. Alterar só a cor dispensa a geração de imagens.
 
 As antigas chaves `home`, `work` e `school` preservam os três desenhos originais. A chave genérica `folder` e chaves desconhecidas recebem capas disponíveis na ordem da biblioteca. A próxima gravação salva os identificadores convertidos junto dos workspaces.
 

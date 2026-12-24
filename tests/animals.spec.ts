@@ -8,6 +8,7 @@ test('cada espécie tem uma capa e uma entrada no catálogo', () => {
   const catalog = readFileSync('docs/fauna.md', 'utf8')
   expect(files.sort()).toEqual(animalIds.map(id => id + '.webp').sort())
   expect(readdirSync('public/animais/miniaturas').sort()).toEqual(files)
+  expect(readdirSync('public/animais/medias').sort()).toEqual(files)
   const entries = Object.values(animals)
   for (const field of ['scientific', 'name'] as const) {
     const names = entries.map(entry => entry[field].trim().toLowerCase())
@@ -194,11 +195,17 @@ test('as capas e miniaturas publicadas abrem no navegador e mantêm a proporçã
     for (const id of ids) {
       const original = await decode(`/animais/${id}.webp`)
       const thumbnail = await decode(`/animais/miniaturas/${id}.webp`)
-      results.push({ id, original, thumbnail })
+      const medium = await decode(`/animais/medias/${id}.webp`)
+      results.push({ id, original, thumbnail, medium })
     }
     return results
   }, animalIds)
-  for (const { id, original, thumbnail } of sizes) {
+  for (const { id, original, thumbnail, medium } of sizes) {
+    const ratio = Math.min(896 / original.width, 672 / original.height, 1)
+    expect(medium, id).toEqual({
+      width: Math.round(original.width * ratio),
+      height: Math.round(original.height * ratio),
+    })
     const scale = Math.min(384 / original.width, 288 / original.height, 1)
     expect(thumbnail, id).toEqual({
       width: Math.round(original.width * scale),

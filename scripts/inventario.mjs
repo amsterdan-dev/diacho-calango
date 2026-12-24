@@ -38,7 +38,8 @@ function list(root) {
 const images = list('public')
 const covers = images.filter(image => image.file.startsWith('public/animais/'))
 const brand = images.filter(image => !covers.includes(image))
-const original = covers.filter(image => !image.file.includes('/miniaturas/'))
+const original = covers.filter(image => image.file.split('/').length === 3)
+const medium = covers.filter(image => image.file.includes('/medias/'))
 const thumbnails = covers.filter(image => image.file.includes('/miniaturas/'))
 const vectors = list('src')
 const docs = list('docs')
@@ -53,22 +54,25 @@ const rows = [
   '| Grupo | Arquivos | Bytes |', '| --- | ---: | ---: |',
 ]
 for (const [label, items] of [
-  ['Capas originais', original], ['Miniaturas', thumbnails], ['Identidade visual', brand],
+  ['Capas originais', original], ['Capas médias', medium], ['Miniaturas', thumbnails], ['Identidade visual', brand],
   ['**Total de imagens em public**', images], ['Fontes vetoriais em src', vectors],
   ['Figuras da documentação', shots], ['Referências arquivadas', references],
 ]) rows.push(`| ${label} | ${items.length} | ${total(items)} |`)
 
-rows.push('', '## Capas', '', 'Cada ID tem duas versões. A grade usa a miniatura. A home e a tela do workspace usam o original.', '',
-  '| Animal | Original | Bytes | Miniatura | Bytes |', '| --- | --- | ---: | --- | ---: |')
+rows.push('', '## Capas', '', 'Cada ID tem três versões. A grade usa a miniatura. Na home e no workspace o navegador escolhe a largura de acordo com o tamanho da folha e a densidade da tela.', '',
+  '| Animal | Original | Bytes | Média | Bytes | Miniatura | Bytes |', '| --- | --- | ---: | --- | ---: | --- | ---: |')
+const widths = {}
 function variant(items, id) {
   const image = items.find(item => basename(item.file) === id + '.webp')
   if (!image) throw new Error('Capa ou miniatura ausente: ' + id)
+  widths[id].unshift(Number(image.size.split(' ')[0]))
   return `[${image.size}](../${image.file}) | ${number(image.bytes)}`
 }
 for (const [id, animal] of Object.entries(animals)) {
-  rows.push(`| ${animal.name} | ${variant(original, id)} | ${variant(thumbnails, id)} |`)
+  widths[id] = []
+  rows.push(`| ${animal.name} | ${variant(original, id)} | ${variant(medium, id)} | ${variant(thumbnails, id)} |`)
 }
-if (covers.length !== Object.keys(animals).length * 2) throw new Error('Há imagens sem cadastro em public/animais.')
+if (covers.length !== Object.keys(animals).length * 3) throw new Error('Há imagens sem cadastro em public/animais.')
 
 for (const [label, items] of [
   ['Identidade visual', brand], ['Papel e animações', vectors],
@@ -78,9 +82,12 @@ for (const [label, items] of [
   for (const item of items) rows.push(`| [${item.file}](../${item.file}) | ${item.size} | ${number(item.bytes)} |`)
 }
 
-const output = 'docs/imagens.md'
-const markdown = rows.join('\n') + '\n'
-if (process.argv.includes('--check')) {
-  if (readFileSync(output, 'utf8') !== markdown) throw new Error('Inventário desatualizado. Rode npm run inventario.')
-} else writeFileSync(output, markdown)
+for (const [file, contents] of [
+  ['docs/imagens.md', rows.join('\n') + '\n'],
+  ['src/features/covers/sizes.json', JSON.stringify(widths, null, 2) + '\n'],
+]) {
+  if (process.argv.includes('--check')) {
+    if (readFileSync(file, 'utf8') !== contents) throw new Error(file + ' desatualizado. Rode npm run inventario.')
+  } else writeFileSync(file, contents)
+}
 console.log(`${images.length} imagens em public, ${total(images)} bytes. Inventário conferido.`)
