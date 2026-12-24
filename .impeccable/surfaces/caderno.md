@@ -1,4 +1,4 @@
-# public/caderno.webp
+# docs/referencias/caderno.webp
 
 Capa criada para o seletor de workspaces com o ImageGen neste projeto. Original transparente exec-fe095126-3231-48db-9734-a4b2a8b103a5.png. Codificação WebP nas dimensões originais, sem alterações de composição.
 

@@ -13,13 +13,16 @@ test('cada espécie tem uma capa e uma entrada no catálogo', () => {
     const names = entries.map(entry => entry[field].trim().toLowerCase())
     expect(new Set(names).size).toBe(entries.length)
   }
-  for (const group of ['Aves', 'Insetos', 'Mamíferos', 'Peixes', 'Répteis']) {
-    expect(entries.filter(entry => entry.group === group)).toHaveLength(6)
+  const groups = ['Aves', 'Insetos', 'Mamíferos', 'Peixes', 'Répteis']
+  expect(catalog).toContain(`**${entries.length} capas**`)
+  for (const group of groups) {
+    expect(entries.filter(entry => entry.group === group)).toHaveLength(entries.length / groups.length)
   }
   for (const id of animalIds) {
     const { name, scientific, color } = animals[id]
     expect(color, id).toMatch(/^#[0-9a-f]{6}$/i)
     const row = catalog.split('\n').find(line => line.includes(`/animais/${id}.webp`))
+    expect(row).toContain(`/animais/miniaturas/${id}.webp`)
     expect(row).toContain(name)
     expect(row).toContain(scientific)
   }
@@ -113,7 +116,9 @@ test('o teclado percorre a grade e cancelar descarta a escolha', async ({ page }
   await page.keyboard.press('ArrowDown')
   await expect(modal.getByRole('radio', { name: 'Jacaré-do-pantanal' })).toBeChecked()
   await page.keyboard.press('End')
-  await expect(modal.getByRole('radio', { name: 'Cigarra-gigante' })).toBeInViewport()
+  const last = modal.getByRole('radio', { name: animals[animalIds.at(-1)!].name, exact: true })
+  await expect(last).toBeChecked()
+  await expect(last).toBeInViewport()
   await page.keyboard.press('Home')
   await expect(modal.getByText('Também em Pessoal')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -174,4 +179,30 @@ test('workspaces antigos e novos mantêm suas capas e notas depois de recarregar
   const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)
   expect(saved.spaces[0].categories).toEqual(originals[0].categories)
   expect(saved.spaces.map((space: { icon: string }) => '/animais/' + space.icon + '.webp')).toEqual(sources)
+})
+
+test('as capas e miniaturas publicadas abrem no navegador e mantêm a proporção', async ({ page }) => {
+  await page.goto('/')
+  const sizes = await page.evaluate(async ids => {
+    async function decode(path: string) {
+      const image = new Image()
+      image.src = path
+      await image.decode()
+      return { width: image.naturalWidth, height: image.naturalHeight }
+    }
+    const results = []
+    for (const id of ids) {
+      const original = await decode(`/animais/${id}.webp`)
+      const thumbnail = await decode(`/animais/miniaturas/${id}.webp`)
+      results.push({ id, original, thumbnail })
+    }
+    return results
+  }, animalIds)
+  for (const { id, original, thumbnail } of sizes) {
+    const scale = Math.min(384 / original.width, 288 / original.height, 1)
+    expect(thumbnail, id).toEqual({
+      width: Math.round(original.width * scale),
+      height: Math.round(original.height * scale),
+    })
+  }
 })

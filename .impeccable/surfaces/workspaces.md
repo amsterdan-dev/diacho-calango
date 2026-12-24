@@ -4,7 +4,7 @@
 
 **THESIS** Um calango verde de pintas azuis repousa sobre uma pedra alaranjada. A rolagem leva da marca até os cadernos de cada pessoa. Cada ilustração identifica o destino antes de entrar.
 
-**OWN-WORLD** Uma pessoa escolhe o caderno à luz do dia. A abertura mantém o céu azul. Cada animal traz para a seção um tom pastel do próprio desenho, sob as mesmas manchas de luz difusa. O tatu traz canela, a arara traz azul e a coruja traz mel. A [paleta](../../docs/paleta.png) segue o [catálogo JSON](../../src/lib/animals.json). Imbue e Instrument Serif, controles do shadcn/ui. Nas capas dos workspaces, uma criança desenha a fauna brasileira com lápis de cor e aquarela sobre papel de caderno. A pauta continua visível entre os traços.
+**OWN-WORLD** Uma pessoa escolhe o caderno à luz do dia. A abertura mantém o céu azul. Cada animal traz para a seção um tom pastel do próprio desenho, sob as mesmas manchas de luz difusa. O tatu traz canela, a arara traz azul e a coruja traz mel. A [paleta](../../docs/paleta.png) segue o [catálogo JSON](../../src/features/covers/animals.json). Imbue e Instrument Serif, controles do shadcn/ui. Nas capas dos workspaces, uma criança desenha a fauna brasileira com lápis de cor e aquarela sobre papel de caderno. A pauta continua visível entre os traços.
 
 **STORY** Navegar por gesto, roda, teclado, setas ou índice apresenta uma cena por tela. A arte e o fundo acompanham o percurso com Motion. A entrada no workspace exige um clique ou ativação pelo nome. Ao voltar, retomar a seção de origem.
 

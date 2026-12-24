@@ -77,9 +77,9 @@ The ONLY subject is the one Brazilian burrowing owl (coruja) drawn on the attach
 
 As três folhas abaixo foram criadas com o ImageGen integrado e codificadas em WebP com qualidade de 92% nas dimensões originais de 1448 × 1086. Foram as referências para a criação dos animais transparentes.
 
-### public/folhas/arara.webp
+### docs/referencias/folhas/arara.webp
 
-Origem `exec-c15b667e-bf93-4941-b44a-94318d938cd9.png`. A arara anterior de `public/arara.webp` e a captura `paper-work.png` da lista de notas de Trabalho serviram como referências.
+Origem `exec-c15b667e-bf93-4941-b44a-94318d938cd9.png`. A arara anterior de `docs/referencias/arara.webp` e a captura `paper-work.png` da lista de notas de Trabalho serviram como referências.
 
 <details>
 <summary>Prompt do ImageGen</summary>
@@ -94,7 +94,7 @@ The style is the most important part: an actual lovely, slightly naive, imperfec
 
 </details>
 
-### public/folhas/tatu.webp
+### docs/referencias/folhas/tatu.webp
 
 Origem `exec-1a1173a4-c0c7-42bc-bade-9fcace00aee4.png`. A referência foi a folha da arara aprovada para Trabalho.
 
@@ -111,7 +111,7 @@ Preserve the reference paper geometry identically. Change only the narrow mint s
 
 </details>
 
-### public/folhas/coruja.webp
+### docs/referencias/folhas/coruja.webp
 
 Origem `exec-08968859-e844-433c-86c4-9bbcf1eb7685.png`. A referência foi a folha da arara aprovada para Trabalho.
 
@@ -132,21 +132,21 @@ Preserve the reference paper geometry identically. Change only the narrow mint s
 
 As artes a seguir foram substituídas pelas folhas nas telas de seleção e leitura.
 
-### public/tatu.webp
+### docs/referencias/tatu.webp
 
 Origem `exec-062627ea-029e-4833-b7ef-c744d90fe400.png`  
 Referências `exec-ea13f9f6-a6c2-453a-bcf3-7cc2e95e1cc5.png`, `exec-52f198bc-0ff2-4a4a-a20c-9bc097e8bc6c.png`
 
 Edit the first image by replacing all its characters with a new wildlife illustration. Second image is ONLY for art style reference: use the charming delicate rough charcoal pencil outlines, warm handpainted watercolor and matte gouache on paper texture of the green lizard. NO lizard, no compass, no hat in the final result. Keep the same object underneath the characters and similar scale and layout as in the FIRST image. Remove all people completely (no humans, no shoes, no clothes, no human hands or legs). The characters are now instead: A SINGLE Brazilian three-banded armadillo (tatu-bola) relaxing with a small violet journal and short pencil. The armadillo is sitting on top of the big lavender diary with legs dangling and a rounded dome of articulated warm chestnut ochre armor, three curved bands, small upright round ears, fascinating patterned scales and long tapered little snout. Charming tiny dark eyes looking with curiosity toward the right, as it records its thoughts in a little open journal on its knee just like the lizard in image two. Arms and little claws in a natural writing pose. Replace the cat with a sprig of gorgeous purple wildflowers and leaves resting across the large clothbound diary to the right. Keep two small loose off-white pencil sketch pages with violet leaf sketches fluttering up to the right. Lavender, indigo ribbon, blue and lilac accents, rich soft warm chestnut brown armor. It MUST be clearly an armadillo, absolutely no human features. NO cat or other characters. Intended as an original, poetic, Japanese editorial storybook vignette for adults. Very clear elegant and appealing silhouette. Tight landscape framing, whole illustration close to but completely inside the edges with a narrow transparent margin. Entirely isolated on TRANSPARENT PNG with real clean alpha. Empty clear background, no scenery, no backdrop, no floor or extraneous shadow, no halo, no words, no letters, no type.
 
-### public/arara.webp
+### docs/referencias/arara.webp
 
 Origem `exec-b8e98dae-1b89-4a17-a79c-8c7a00a5e6ec.png`  
 Referências `exec-271875d2-4775-4267-989d-68df049abbe1.png`, `exec-062627ea-029e-4833-b7ef-c744d90fe400.png`
 
 Edit the first reference to make an entirely new composition with only ONE humanized blue-and-yellow Brazilian macaw ("arara-canindé") reading and writing in its notebook while perched on a beautiful tree branch. The second reference armadillo is the STYLE and GESTURE reference only. REMOVE the entire folded bridge, REMOVE the second bird, REMOVE the paper planes, remove all the paper forms. The ONLY bird is a gorgeous blue-and-gold macaw in three-quarter profile facing toward the right, with warm golden yellow breast, teal and blue wings, green crown, ivory cheek patch with thin black lines, a graceful long dark blue tail gently cascading diagonally down left, curved black beak and a charming, interested, intelligent expression. Sitting in the middle on top of a gently curving real tree branch extending from low left towards the right, natural warm brown bark with little twigs and a few clusters of fresh mint-green leaves at the tips. The parrot is absorbed in writing: one wing holds a small open emerald green journal with cream pages on its lap, and the opposite lifted wing holds a large clearly visible yellow pencil, pencil tip actually touching the journal page, like the armadillo. The feather tips gather together to grip the pencil. Make the writing pose clear, beloved, joyful and human-like. No human fingers. No hat, no clothes, no glasses, no words. One highly legible single silhouette full of character, hand-drawn exquisite colored-pencil and matte gouache on paper illustration in the same warm editorial picture book style as the references. The macaw, its notebook and branch fill the frame tightly. Landscape 5:4 image with all of the tail and the ends of the branch visible, just a little clear margin on all sides. Isolated as a tight spot illustration on a transparent PNG background. No sky, no scenery, no outside shadow, no backdrop, no text. Absolutely NO other animals, no other objects.
 
-### public/coruja.webp
+### docs/referencias/coruja.webp
 
 Origem `exec-4a21c39b-3860-4f89-9180-5da1cd35ed25.png`  
 Referências `exec-6d15e5a0-2eba-4c48-8fc5-24356a7dc8a4.png`

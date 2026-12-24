@@ -6,7 +6,7 @@ O ImageGen recebeu os desenhos transparentes da arara-canindé e do tatu-galinha
 
 A [visão geral](../../docs/fauna.png) é uma captura de catálogo feita no Chrome com os próprios arquivos WebP, os nomes do registro e as fontes locais. Serve para comparar as formas, cores e poses de uma só vez.
 
-A [paleta das capas](../../docs/paleta.png) é uma captura de documentação feita pelo [script de prévia](../../scripts/paleta.mjs) no Chrome. Combina os mesmos WebP com a folha pautada, os gradientes da home e o campo `color` do [catálogo](../../src/lib/animals.json). O [guia da fauna](../../docs/fauna.md#cor-de-cada-capa) registra a origem de cada tom e como reproduzir a captura.
+A [paleta das capas](../../docs/paleta.png) é uma captura de documentação feita pelo [script de prévia](../../scripts/paleta.mjs) no Chrome. Combina os mesmos WebP com a folha pautada, os gradientes da home e o campo `color` do [catálogo](../../src/features/covers/animals.json). O [guia da fauna](../../docs/fauna.md#cor-de-cada-capa) registra a origem de cada tom e como reproduzir a captura.
 
 ## Descrição comum
 
