@@ -20,12 +20,13 @@ type Props = {
   category: string
   space: Workspace
   sheet: React.RefObject<HTMLDivElement | null>
+  preview?: (note: Note) => React.ReactNode
   onBack: () => void
   restoreFocus: () => void
   onSave: (note: Note) => boolean
 }
 
-export function NoteEditor({ note, term, category, space, sheet, onBack, onSave, restoreFocus }: Props) {
+export function NoteEditor({ note, term, category, space, sheet, preview, onBack, onSave, restoreFocus }: Props) {
   const { storageError } = useLibrary()
   const [closing, setClosing] = useState(false)
   const paperRef = useSheetMotion(sheet, closing, onBack)
@@ -84,7 +85,7 @@ export function NoteEditor({ note, term, category, space, sheet, onBack, onSave,
         }}
         onCloseAutoFocus={e => { e.preventDefault(); restoreFocus() }}>
         <span className="paper-coil" inert aria-hidden="true" />
-        <div className="sheet-preview" inert aria-hidden="true"><NoteSummary note={saved} /></div>
+        <div className="sheet-preview" inert aria-hidden="true">{preview?.(saved) ?? <NoteSummary note={saved} />}</div>
         <div className="editor-form">
           <header className="editor-header">
             <DialogTitle ref={location} tabIndex={-1} className="editor-location outline-none">

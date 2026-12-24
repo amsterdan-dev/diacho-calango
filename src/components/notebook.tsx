@@ -18,6 +18,7 @@ import { CategoryBar, NoteTools } from './category-bar'
 import { NoteList } from './note-row'
 import { NoteRoll } from './note-roll'
 import { NoteEditor } from './note-editor'
+import { NoteOverview, OverviewPreview } from './note-overview'
 
 export function Notebook({ workspaceId }: { workspaceId: string }) {
   const { spaces, ready } = useLibrary()
@@ -51,6 +52,7 @@ function NotebookContent({ space }: { space: Workspace }) {
   const [prompt, setPrompt] = useState<'category' | Note | null>(null)
   const [editor, setEditor] = useState<{ note: Note; term?: string; isNew?: boolean } | null>(null)
   const [settings, setSettings] = useState(false)
+  const [overview, setOverview] = useState(false)
   const { stage, index, target, phase, selectCategory, resetCategory } = useCategoryTurn()
   const [error, setError] = useState('')
   const trigger = useRef<HTMLElement | null>(null)
@@ -124,7 +126,7 @@ function NotebookContent({ space }: { space: Workspace }) {
   }
 
   return (
-    <main data-workspace={space.id} className="workspace-picker notebook">
+    <main data-workspace={space.id} className="workspace-picker notebook" data-overview={overview || undefined}>
       <div className="home-sky" style={{ backgroundColor: animal.color }} aria-hidden="true" />
       <WorkspaceCover icon={space.icon} long={[...space.name].length > 10} />
       <AppHeader space={space} onSettings={() => setSettings(true)}>
@@ -132,22 +134,29 @@ function NotebookContent({ space }: { space: Workspace }) {
           onAdd={() => { setError(''); setPrompt('category') }} />
       </AppHeader>
       <div className="notebook-content">
-        <NoteTools closing={phase === 'closing'} name={space.name} onNew={() => openNote()} />
+        <NoteTools closing={phase === 'closing'} name={space.name} onNew={() => openNote()}
+          onOverview={category.notes.length && !phase ? () => setOverview(true) : undefined} />
         {storageError && !editor && <StorageWarning />}
         <div className="note-stage" ref={stage} data-turn={phase} aria-busy={!!phase}>
           <CategoryPage key={category.id} name={category.name} turning={!!phase}>
-            <NoteList notes={category.notes} active={editor ? { id: editor.note.id, isNew: editor.isNew, ref: sheet } : undefined}
+            <NoteList notes={category.notes} active={editor && !overview ? { id: editor.note.id, isNew: editor.isNew, ref: sheet } : undefined}
               onOpen={openNote} onDelete={setPrompt} />
           </CategoryPage>
         </div>
       </div>
+      {overview && (
+        <NoteOverview space={space} category={category} stage={stage} onClose={() => setOverview(false)}
+          activeId={editor?.note.id} sheet={sheet} onOpen={openNote} onReorder={updateNotes} />
+      )}
       {settings && (
         <WorkspaceSettingsDialog space={space} onClose={() => setSettings(false)} onSave={saveSettings} />
       )}
       {editor && (
         <NoteEditor key={editor.note.id} space={space} note={editor.note} term={editor.term} category={category.name} sheet={sheet}
+          preview={overview ? note => <OverviewPreview note={note}
+            position={category.notes.findIndex(item => item.id === note.id) + 1} /> : undefined}
           onBack={() => {
-            trigger.current = sheet.current?.querySelector<HTMLButtonElement>('.open-note') ?? trigger.current
+            trigger.current = sheet.current?.querySelector<HTMLButtonElement>('.open-note, .overview-open') ?? trigger.current
             setEditor(null)
           }}
           restoreFocus={() => trigger.current?.focus({ preventScroll: true })}

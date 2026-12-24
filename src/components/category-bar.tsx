@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRight, Plus, SquarePen } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LayoutGrid, Plus, SquarePen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
@@ -51,9 +51,10 @@ type NoteToolsProps = {
   name: string
   closing: boolean
   onNew: () => void
+  onOverview?: () => void
 }
 
-export function NoteTools({ name, closing, onNew }: NoteToolsProps) {
+export function NoteTools({ name, closing, onNew, onOverview }: NoteToolsProps) {
   return (
     <div className="note-tools" inert={closing}>
       <div className="notebook-heading">
@@ -63,6 +64,10 @@ export function NoteTools({ name, closing, onNew }: NoteToolsProps) {
           </Link>
         </Button>
         <h1 className="workspace-name" data-long={name.length > 18}>{name}</h1>
+        <Button variant="ghost" className="show-overview" onClick={onOverview} disabled={!onOverview}
+          aria-label="Visão geral" aria-haspopup="dialog" title="Visão geral">
+          <LayoutGrid aria-hidden="true" /><span>Visão geral</span>
+        </Button>
         <Button variant="ghost" className="new-note" aria-label="Nova nota" onClick={onNew}>
           <SquarePen /><span>Nova nota</span>
         </Button>

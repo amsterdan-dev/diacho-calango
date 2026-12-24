@@ -3,6 +3,7 @@
 @import "@fontsource-variable/geist";
 @import "./workspaces.css";
 @import "./notebook.css";
+@import "./note-overview.css";
 @import "./create-workspace.css";
 @import "./note-search.css";
 

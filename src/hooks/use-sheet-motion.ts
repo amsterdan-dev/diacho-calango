@@ -17,7 +17,7 @@ function visibleSheet(sheet: HTMLElement) {
 // O título guia o olhar até o campo editável. Se ele já saiu da área de
 // leitura, a folha pode voltar à lista sem puxar o texto para o topo.
 function titlePath(preview: HTMLElement, field: HTMLTextAreaElement) {
-  const title = preview.querySelector<HTMLElement>('.open-note')!
+  const title = preview.querySelector<HTMLElement>('.open-note, .overview-title')!
   const from = title.getBoundingClientRect()
   const to = field.getBoundingClientRect()
   const viewport = field.closest('[data-slot=scroll-area-viewport]')!

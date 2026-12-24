@@ -81,6 +81,7 @@ function NoteRow({ note, active, onOpen, onDelete }: Omit<NoteListProps, 'notes'
 
   return (
     <Item role="listitem" className="note sheet" ref={active?.ref ?? row} inert={!present}
+      data-note-id={note.id}
       data-turn={present ? undefined : 'deleting'} data-open={active ? '' : undefined}
       data-new={active?.isNew ? '' : undefined}>
       <NoteSummary note={note} onOpen={() => onOpen(note)} onDelete={() => onDelete(note)} />

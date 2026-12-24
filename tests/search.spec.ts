@@ -12,7 +12,8 @@ test.beforeEach(async ({ page }) => {
 test('Ctrl + K pesquisa outras categorias e Enter abre a folha certa no próprio workspace', async ({ page }) => {
   await page.goto('/workspaces/work')
   await expect(trigger(page)).toBeVisible()
-  await expect(page.locator('.notebook-heading button')).toHaveCount(1)
+  await expect(page.locator('.notebook-heading button')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Visão geral' })).toBeVisible()
   await page.keyboard.press('Control+k')
   await expect(search(page)).toBeFocused()
   await expect(page.getByRole('radio', { name: 'Neste workspace' })).toBeChecked()
