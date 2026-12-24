@@ -1,0 +1,133 @@
+# Interface com shadcn/ui
+
+[Planejamento](../README.md) · [Guia da versão inicial](../DESIGN.md)
+
+**Use o shadcn/ui para todo componente de interface que exista no [catálogo oficial](https://ui.shadcn.com/docs/components).** Só crie uma implementação própria ou use outra biblioteca quando o shadcn/ui não tiver equivalente, inclusive por composição. Uma diferença de aparência se resolve com variantes e estilos.
+
+## Como aplicar a regra
+
+1. Procure o componente em [src/components/ui](../src/components/ui) e no catálogo. Se faltar no projeto, instale com `npx shadcn add nome-do-componente`, seguindo a configuração em [components.json](../components.json).
+2. Monte a funcionalidade nos componentes do app. Use Tailwind e as variáveis de [styles.css](../src/styles.css) para manter a tipografia, o espaçamento e as cores dos workspaces. Preserve os estados de foco, seleção e teclado.
+3. Se o recurso não existir no catálogo, registre aqui a lacuna e limite a exceção à parte que precisa dela.
+
+## Componentes usados
+
+| Área | Componentes do shadcn/ui |
+| --- | --- |
+| Escolha de workspace | `ScrollArea` com seções de uma tela, `Button` com `Link` do TanStack Router, `Separator`, `Avatar`, `DropdownMenu` e `Dialog` |
+| Novo workspace | `Dialog`, `Field`, `Input`, `FieldError`, `ScrollArea`, `ToggleGroup` de escolha única, `ToggleGroupItem` e `Button` |
+| Configurações do workspace | `Dialog`, `ScrollArea`, `Field`, `FieldLabel`, `Input`, `FieldError`, `Button`, seletor de capas e `AlertDialog` |
+| Cabeçalho compartilhado | `Button`, `Link` do TanStack Router, `Avatar`, `DropdownMenu` e `Dialog` |
+| Categorias | `Button`, `DropdownMenu` e `Separator` para as setas, o índice e o indicador da categoria atual |
+| Busca | `Button`, `KbdGroup`, `Kbd`, `Dialog`, `ToggleGroup`, `ToggleGroupItem`, `Command`, `CommandInput`, `CommandList`, `CommandGroup` e `CommandItem` |
+| Lista e leitura | `ScrollArea`, `ItemGroup`, `Item`, `ItemContent`, `ItemHeader`, `ItemTitle`, `ItemDescription`, `ItemActions`, `DropdownMenu` e `Empty` |
+| Criação e edição de nomes | `Dialog`, `Field`, `FieldLabel`, `FieldError`, `Input` e `Button` |
+| Exclusão, erros e carregamento | `AlertDialog`, `Alert` e `Skeleton` |
+| Modal de escrita | `Dialog`, `DialogContent`, `DialogTitle`, `DialogClose`, `ScrollArea`, `Textarea` e `Button` |
+| Seleção de texto e links | `ButtonGroup`, `Toggle`, `Separator`, `Button`, `Dialog` e `Input` |
+| Menu de blocos com `/` | `Popover`, `PopoverAnchor`, `PopoverContent`, `Command`, `CommandInput`, `CommandList`, `CommandItem` e `CommandEmpty` |
+| Tarefas, tabelas e divisores | `Checkbox`, `Table`, `TableBody`, `TableRow`, `TableHead`, `TableCell` e `Separator` |
+
+## Navegação entre workspaces
+
+A página inicial abre com o nome **Diacho Calango** e o calango escrevendo no caderno. As próximas seções mostram um workspace por tela, com encaixe vertical. O nome à direita fica centralizado na altura da tela. Apenas o link no nome e na seta ao lado abre o workspace.
+
+O seletor fica no topo no computador e no rodapé no celular. Clicar no centro abre um índice para ir a qualquer seção. As setas, a roda do mouse, o toque e as teclas de navegação percorrem as seções. **Home** e a marca voltam à abertura. **End** leva ao último workspace.
+
+Na home, as fontes Imbue e Instrument Serif são locais. O [Motion](https://motion.dev/) acompanha a rolagem para misturar as cores do céu e movimentar as ilustrações. Com movimento reduzido, as setas levam direto à seção e os animais ficam imóveis. Os controles continuam sendo componentes do shadcn/ui.
+
+Cada workspace tem uma folha de caderno ilustrada. Em Pessoal, o tom canela vem do casco do tatu. Em Trabalho, o azul vem das asas da arara. Em Estudos, o tom de mel vem dos olhos da coruja. Voltar de um workspace retoma sua seção.
+
+O [catálogo da fauna](fauna.md) reúne seis aves, seis mamíferos, seis répteis, seis peixes e seis insetos. O identificador salvo no workspace mantém a capa ao recarregar, editar notas ou mudar de tela.
+
+A [paleta](paleta.png) vem do campo `color` de cada animal em [animals.json](../src/lib/animals.json). O Motion interpola apenas a cor de fundo da seção. Ao abrir o workspace, a interface usa a mesma cor sob os mesmos seis gradientes radiais de [`.home-sky`](../src/workspaces.css). A textura permanece fixa. As cores de destaque dos controles permanecem em [styles.css](../src/styles.css).
+
+Os [desenhos dos animais](../public/animais) são arquivos WebP com fundo transparente. O [componente de capa](../src/components/workspace-cover.tsx) coloca cada desenho em uma folha horizontal de proporção 4:3 e preserva as proporções do animal. A folha usa a mesma classe `.sheet` das notas e do editor. A textura, as perfurações, a margem colorida e as pautas vêm do [CSS compartilhado](../src/notebook.css). Assim, o papel aparece entre os traços de lápis e aquarela.
+
+## Novo workspace
+
+[Ver no computador](novo-workspace.png) · [Ver no celular](novo-workspace-celular.png)
+
+Na home, o botão **Novo workspace** abre o [modal de criação](../src/components/workspace-cover-dialog.tsx). A grade mostra o animal na folha, o fundo, o nome e o código hexadecimal. A seleção inclui o animal e sua cor. O nome do workspace e a ação de criar continuam visíveis ao rolar as capas.
+
+O app sugere um animal livre ou, quando todos já aparecem na biblioteca, um dos menos usados. Uma borda e uma marca de seleção indicam a escolha. Ao selecionar uma capa repetida, o rodapé informa onde ela aparece. Um erro no nome mantém a escolha para que a pessoa possa corrigir o campo e tentar de novo.
+
+Clique, toque ou use as setas com a grade em foco. **Home** e **End** levam à primeira e à última capa. **Esc** ou o botão de fechar descartam a escolha. **Criar workspace** salva o nome e a chave do animal, cria a categoria Geral e leva à seção correspondente na lista. A entrada continua sendo pelo nome do workspace.
+
+## Configurações do workspace
+
+[Ver no computador](configuracoes-workspace.png) · [Ver no celular](configuracoes-workspace-celular.png)
+
+No workspace aberto, a engrenagem ao lado do perfil abre as [configurações](../src/components/workspace-settings-dialog.tsx). **Trocar capa** abre a mesma galeria da criação, com o animal atual marcado. **Usar capa** atualiza a prévia. **Salvar** aplica o nome, a capa e as categorias ao workspace. Fechar o modal descarta as edições pendentes. O endereço permanece o mesmo.
+
+**Nova categoria** abre um campo na lista. O lápis edita o nome na própria linha. A tecla **Enter** ou a marca de confirmação aceita a edição. **Esc** cancela a edição da linha. Nomes repetidos, vazios, iniciados por ponto ou com barras são recusados.
+
+**Excluir uma categoria apaga todas as notas dela.** A confirmação mostra o nome da categoria e, se houver notas, quantas serão apagadas. A exclusão só se aplica ao clicar em **Salvar**. Até lá, fechar as configurações descarta a mudança. Se a categoria excluída estava aberta, a lista passa para **Geral** ou para a primeira categoria restante. A última categoria fica protegida.
+
+**Excluir workspace** tem confirmação própria e efeito imediato. Remove o workspace e suas notas do armazenamento deste navegador e volta à home. O protótipo não altera repositórios do GitHub. Os [testes das configurações](../tests/settings.spec.ts) cobrem a gravação, o cancelamento, a exclusão e o uso em telas pequenas.
+
+As duas capturas acima mostram o protótipo no Chrome com os dados de demonstração e a arara do [catálogo](fauna.md).
+
+## Workspace e editor
+
+A seção da home e o workspace usam o mesmo componente de ilustração. Apenas o animal daquela seção aparece na cena, com o mesmo tamanho e na mesma posição. A coluna de leitura fica à direita em telas horizontais e abaixo da ilustração em telas verticais. O calango continua na marca do cabeçalho.
+
+Ao abrir o workspace, o nome da seção desaparece, o seletor sobe e a coluna de notas entra pela direita. O seletor de categorias desce após uma breve pausa. Ao voltar, as notas saem pela direita e o título da seção reaparece. A marca, a conta, o fundo e o animal ficam imóveis. O TanStack Router usa a API View Transitions do navegador para animar somente as partes que mudam. A navegação continua disponível sem a animação quando o navegador não oferece a API ou quando a pessoa prefere movimento reduzido.
+
+Os títulos das notas usam Instrument Serif. Imbue identifica o workspace, o seletor e as datas. As prévias e o corpo do editor usam Geist. O cabeçalho da folha aberta mantém o workspace, a categoria e o estado do salvamento à vista durante a rolagem.
+
+A marca do cabeçalho leva de volta ao seletor de workspaces. O controle central percorre as categorias horizontalmente. A linha sob o nome indica a posição da categoria ativa. O nome abre o índice e a ação **Nova categoria**. A primeira categoria desativa a seta para a esquerda. A última desativa a seta para a direita.
+
+Cada categoria começa no topo.
+
+### Busca por notas
+
+[Ver no computador](busca.png) · [Ver no celular](busca-celular.png)
+
+Clique ou toque em **Ctrl + K** no cabeçalho ou use **Ctrl + K** ou **⌘ + K** no teclado. No workspace, a [busca](../src/components/note-search.tsx) começa em **Neste workspace** e percorre todas as categorias. **No site todo** inclui os demais workspaces sem apagar o que foi digitado. Na home, a busca sempre abrange toda a biblioteca local.
+
+A [pesquisa](../src/lib/note-search.ts) considera o título e o texto das notas, sem distinguir maiúsculas e acentos. Cada nota aparece uma vez, com a categoria e um trecho que inclui a primeira ocorrência no texto. A cor e o animal identificam o workspace de cada grupo. As setas **↑** e **↓** percorrem a lista. **Esc** fecha a busca.
+
+Clique, toque ou pressione **Enter** para abrir a nota na categoria e no workspace de origem. O editor destaca todas as ocorrências no título e no corpo. Ele posiciona a primeira no centro da área de leitura sempre que há espaço para rolar. A posição só muda automaticamente ao abrir. Ao fechar o editor, a folha volta a ter foco. Os [testes de busca](../tests/search.spec.ts) verificam também a gravação no workspace correto.
+
+As capturas mostram o Chrome com a busca por “estudante” nos três workspaces de demonstração. As miniaturas vêm do [catálogo da fauna](fauna.md). Bibliotecas já salvas mantêm o conteúdo original.
+
+Veja o destaque [no computador](busca-no-editor.png) e [no celular](busca-no-editor-celular.png). As duas capturas usam uma nota longa de teste no Chrome, com duas ocorrências de “estudante” no meio do texto.
+
+### Troca de categoria
+
+Ao usar as setas, o teclado ou o índice, cada folha enrola da borda lisa, à direita, até a faixa perfurada, à esquerda. A direção do papel é a mesma ao avançar e ao voltar. Para dar a aparência de uma única folha, o diâmetro do rolo fechado é de 4,8% da largura do papel, entre 16 e 29 px. O nome da categoria e a lista mudam juntos quando o conteúdo está coberto. As novas notas desenrolam para a direita.
+
+O [controle de troca](../src/hooks/use-category-turn.ts) usa [Motion](https://motion.dev/docs/animate) para enrolar em 400 ms e desenrolar em 440 ms. Com as folhas fechadas, há uma pausa de 100 ms para acomodar as diferenças de altura e de posição das notas visíveis. O [CSS](../src/notebook.css) mantém o texto na largura original e recorta a parte já enrolada. O verso mostra a textura, as [pautas](../src/paper-coil-lines.svg) e a [espiral](../src/paper-coil.svg) do papel. O volume e a sombra seguem a ideia de [curvar a folha em torno de um cilindro](https://devblogs.microsoft.com/cppblog/project-austin-part-2-of-6-page-curling/).
+
+Apenas uma lista fica montada. Ela não recebe cliques durante a troca. As setas continuam disponíveis para mudar de destino ou voltar no meio do movimento. A mensagem de categoria vazia entra ou sai em 140 ms. Com movimento reduzido a troca é imediata. Os [testes de categoria](../tests/category-turn.spec.ts) conferem o fechamento, a troca de conteúdo, a abertura, a inversão e os comandos rápidos.
+
+### Rolagem das notas
+
+As folhas acompanham uma esteira vertical. O papel se curva para trás no topo e no rodapé, com uma sombra na dobra. A área de leitura fica plana. O título do workspace, os controles e a ilustração permanecem parados.
+
+O [filtro SVG](../src/components/note-roll.tsx) atua na janela de rolagem do ScrollArea. A [projeção cilíndrica](../src/lib/paper-roll.ts) gera dois mapas de deslocamento a partir das dimensões visíveis. Vermelho e verde deslocam os pixels na horizontal e na vertical, e azul controla a sombra. Texto, pautas, furos e botões passam pela mesma curva. A mesma projeção localiza o botão sob o clique ou toque. O editor permanece fora do filtro.
+
+Cada dobra ocupa até um quarto da altura da lista, com limite de 126 px. O [controle da lista](../src/hooks/use-note-scroll.ts) usa o [scroll do Motion](https://motion.dev/docs/scroll) para desenrolar as pontas nos últimos 46 px do percurso. A primeira e a última folha ficam inteiras. A edição e as mudanças de tamanho atualizam os limites. Quando a lista cabe na tela, o filtro é desligado.
+
+No computador, cada passo da roda acrescenta 65% do deslocamento ao destino da lista. Uma mola amortecida do Motion conserva a velocidade entre passos e desacelera ao fim do impulso. O toque e os gestos finos do trackpad mantêm a inércia do navegador. Com foco na lista, **Home** e **End** levam à primeira e à última posição de leitura.
+
+O [controle de rolagem](../src/lib/note-scrolling.ts) reserva o equivalente à altura visível da coluna antes da primeira folha e depois da última. As notas podem sair completamente de vista num único gesto. A lista abre na primeira folha e as dobras da esteira acompanham os limites de leitura. A altura das margens é recalculada quando a coluna muda de tamanho.
+
+Após 150 ms sem novos impulsos e com a lista desacelerando, a mola traz as folhas de volta à extremidade mais próxima. Enquanto o dedo ou a barra estiverem pressionados, o retorno espera. Um novo gesto interrompe o retorno. Parar entre as notas preserva a posição escolhida. A lista vazia e uma única nota que caiba na tela dispensam as margens. Com movimento reduzido, a rolagem é nativa, sem margens adicionais, mola ou curva.
+
+Os [testes de rolagem](../tests/scroll.spec.ts) cobrem as dobras no computador e no celular, inclusive em paisagem, o retorno nas duas extremidades com roda e toque, o menu sobre o papel curvado, as listas curtas e o movimento reduzido.
+
+### Folha de caderno
+
+Cada nota mostra título, data, menu de ações e até três linhas do texto. A prévia e o [editor visual](editor.md) usam o mesmo papel pautado, com a margem na cor do workspace. Uma [máscara SVG](../src/paper-edge.svg) deixa o fundo aparecer pelos furos na borda esquerda. A textura e as pautas ficam no [CSS](../src/notebook.css).
+
+Ao clicar na folha, o [Motion](../src/hooks/use-sheet-motion.ts) expande a área visível da nota até o tamanho do editor em 480 ms. O título acompanha a folha enquanto a prévia dá lugar aos blocos editáveis. A lista fica desfocada e mantém a rolagem. Ao fechar, o app mede a nota atualizada e faz o caminho inverso em 390 ms. Se a abertura ainda estiver em andamento, o retorno começa do ponto em que ela parou.
+
+Notas novas entram no topo. Sem uma folha visível, como ao criar uma nota, o editor usa uma transição curta de 200 ms. Com movimento reduzido, o editor abre e fecha imediatamente.
+
+Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
+
+## Exceção atual
+
+A [área de edição](editor.md) precisa converter Markdown em texto formatado editável e preservar a formatação ao salvar. O catálogo não oferece um editor visual de Markdown. O Plate cuida do texto editável, da seleção, do posicionamento da barra flutuante, da conversão de Markdown e da movimentação de blocos com React DnD. Os campos e comandos visíveis usam shadcn/ui.
