@@ -25,14 +25,7 @@ export function dateLabel(time: number) {
   return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
 }
 
-/** Projeção aproximada para lista, grade e busca. Nunca gravar a prévia na nota. */
-export function notePreview(text: string) {
-  return text.replace(/\n{2,}/g, '\n').replace(/^#{1,6} +|^> |^`{3}.*$|^\*{3}$/gm, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/~~(.+?)~~|`([^`]+)`/g, '$1$2')
-    .replace(/^[-*] \[([ x])\] /gm, (_, checked) => checked === 'x' ? '☑ ' : '☐ ')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/([*_])([^*_\n]+?)\1/g, '$2').replace(/^[-*] /gm, '• ')
-}
+export { notePreview } from './preview'
 
 export function normalized(value: string) {
   return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()

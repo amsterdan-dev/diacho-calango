@@ -58,7 +58,7 @@
 .note-text pre, .note-text code { padding: .18em .3em; font-size: .9em; background: var(--paper); border-radius: 5px; }
 .note-text pre { padding: .8em 1em; border-radius: 10px; white-space: pre-wrap; }
 .note-text a { color: var(--workspace-ink); text-decoration: underline; text-underline-offset: .18em; }
-.note-text :is(td,th) { white-space: normal; overflow-wrap: anywhere; }
+.note-text :is(td,th) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .selection-tools {
   z-index: 30;
   padding: 4px;
@@ -77,3 +77,4 @@
 @media (max-width: 720px) {
   .note-text { --gutter: 33px; font-size: 1rem; }
 }
+.note-text ::highlight(note-results) { background-color: #f7d491; }

@@ -4,7 +4,7 @@
   --inset: clamp(16px, 3vw, 28px);
   --available: 100dvh;
   --top: min(13dvh, 130px, var(--available) * .13);
-  top: var(--top);
+  top: calc(var(--top) + var(--viewport-top, 0px));
   translate: -50% 0;
   display: flex;
   flex-direction: column;
@@ -158,3 +158,17 @@
   .note-search [data-slot=command-input-wrapper] { margin-bottom: 10px; height: 42px; }
   .search-hints { display: none; }
 }
+
+/* Teclados virtuais alteram visualViewport sem disparar a media query de altura. */
+.note-search[data-compact] { --top: 4px; }
+.note-search[data-compact] .search-heading { padding: 4px 48px 5px 10px; }
+.note-search[data-compact] [data-slot=dialog-title] { position: absolute; clip-path: inset(50%); }
+.note-search[data-compact] > [data-slot=dialog-close] { top: 4px; right: 6px; }
+.note-search[data-compact] .search-scope { width: 100%; }
+.note-search[data-compact] [cmdk-group-heading] { position: static; }
+.note-search[data-compact] [cmdk-list] { scroll-padding-top: 0; }
+.note-search[data-compact] [data-slot=command-input-wrapper] { height: 38px; margin: 0 10px 4px; }
+.note-search[data-compact] .result-workspace { font-size: 1.1rem; }
+.note-search[data-compact] .result-workspace > span { height: 22px; width: 22px; }
+.note-search[data-compact] .result-excerpt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note-search[data-compact] .search-hints { display: none; }

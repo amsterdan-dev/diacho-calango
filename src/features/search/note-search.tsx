@@ -30,7 +30,10 @@ function SearchDialog({ space, onClose }: { space?: Workspace; onClose: () => vo
     const viewport = window.visualViewport
     if (!viewport) return
     const resize = () => {
-      if (viewport.scale === 1) dialog.current?.style.setProperty('--available', viewport.height + 'px')
+      if (viewport.scale !== 1 || !dialog.current) return
+      dialog.current.style.setProperty('--available', viewport.height + 'px')
+      dialog.current.style.setProperty('--viewport-top', viewport.offsetTop + 'px')
+      dialog.current.toggleAttribute('data-compact', viewport.height <= 360)
     }
     resize()
     viewport.addEventListener('resize', resize)

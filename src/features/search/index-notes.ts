@@ -5,24 +5,36 @@ function searchable(text: string) {
   return { value, key: normalized(value) }
 }
 
-// A busca ignora acentos e espaços repetidos. O editor precisa dos índices
-// originais, inclusive quando o acento ocupa um caractere separado.
-export function matchRanges(text: string, term: string) {
+const graphemes = new Intl.Segmenter('pt-BR', { granularity: 'grapheme' })
+
+// Uma sílaba decomposta pode produzir várias unidades UTF-16. Todas elas
+// apontam para o grafema de origem, inclusive em acentos e sequências emoji.
+export function matchRanges(text: string, term: string, limit = Infinity) {
   const matches: { start: number; end: number }[] = []
   if (!term) return matches
   const { key } = searchable(text)
   if (!key.includes(term)) return matches
-  const offsets: number[] = []
-  if (key.length !== text.length) {
+  const offsets: { start: number; end: number }[] = []
+  if (key.length !== text.length || /[^\x00-\x7f]/.test(text)) {
     const leading = text.length - text.trimStart().length
-    for (const { 0: part, index } of text.trim().matchAll(/\s+|.\p{M}*/gu)) {
-      const length = /^\s/.test(part) ? 1 : normalized(part).length
-      for (let i = 0; i < length; i++) offsets.push(leading + index + i)
+    let whitespace = false
+    for (const { segment, index } of graphemes.segment(text.trim())) {
+      const space = /^\s+$/.test(segment)
+      const start = leading + index
+      const end = start + segment.length
+      if (space && whitespace && offsets.length) offsets[offsets.length - 1].end = end
+      else {
+        const size = space ? 1 : normalized(segment).length
+        for (let i = 0; i < size; i++) offsets.push({ start, end })
+      }
+      whitespace = space
     }
-    offsets.push(text.trimEnd().length)
   }
   for (let at = key.indexOf(term); at !== -1; at = key.indexOf(term, at + term.length)) {
-    matches.push({ start: offsets[at] ?? at, end: offsets[at + term.length] ?? at + term.length })
+    const start = offsets[at]?.start ?? at
+    const end = offsets[at + term.length - 1]?.end ?? at + term.length
+    if (start >= (matches.at(-1)?.end ?? 0) && end <= text.length) matches.push({ start, end })
+    if (matches.length === limit) break
   }
   return matches
 }
@@ -38,9 +50,11 @@ export function indexNotes(spaces: Workspace[]) {
 }
 
 // Exibe o entorno da primeira ocorrência, mesmo no fim de uma nota longa.
-function snippet(text: string, position: number, length: number) {
+function snippet(text: string, term: string) {
   if (text.length <= 135) return text
-  const start = Math.max(0, position - 40)
+  const hit = matchRanges(text, term, 1)[0]
+  const length = hit ? hit.end - hit.start : 0
+  const start = Math.max(0, (hit?.start ?? 0) - 40)
   const end = start + Math.max(135, length + 76)
   const left = start ? text.lastIndexOf(' ', start) : 0
   const from = left >= start - 16 && left >= 0 ? left : start
@@ -58,8 +72,8 @@ export function searchNotes(index: ReturnType<typeof indexNotes>, term: string) 
       if (titleAt < 0 && bodyAt < 0) return []
       return [{
         category, noteId,
-        title: snippet(title.value, titleAt, term.length),
-        excerpt: snippet(body.value, bodyAt, term.length),
+        title: snippet(title.value, term),
+        excerpt: snippet(body.value, term),
       }]
     })
     return hits.length ? [{ space, hits }] : []

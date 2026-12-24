@@ -155,3 +155,67 @@ test('o título mostra a palavra sem selecioná-la, mesmo com movimento reduzido
   expect(await title.evaluate(el => el instanceof HTMLTextAreaElement && el.selectionStart === el.selectionEnd)).toBe(true)
   await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toBeDisabled()
 })
+
+test('identificadores e expressões em código preservam pontuação e quebras de linha', async ({ page }) => {
+  const spaces = examples()
+  spaces[0].categories[0].notes[0].body = 'API_BASE_URL e site_usuario_ativo\n\n~~~js\na * b * c\nsegunda linha\n~~~'
+  await page.addInitScript(spaces => {
+    localStorage.setItem('calango:prototype:v1', JSON.stringify({ spaces, profile: 'Marina Costa' }))
+  }, spaces)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/workspaces/personal')
+  await trigger(page).click()
+  for (const wrong of ['APIBASEURL', 'siteusuarioativo']) {
+    await search(page).fill(wrong)
+    await expect(page.getByRole('option')).toHaveCount(0)
+  }
+  for (const expected of ['API_BASE_URL', 'site_usuario_ativo', 'a * b * c segunda linha']) {
+    await search(page).fill(expected)
+    await page.getByRole('option').click()
+    const matches = page.locator('.note-text mark')
+    await expect(matches.first()).toBeVisible()
+    expect((await matches.allTextContents()).join('')).toBe(expected === 'a * b * c segunda linha' ? 'a * b * csegunda linha' : expected)
+    await page.keyboard.press('Escape')
+    await trigger(page).click()
+  }
+})
+
+test('o realce se limita ao grafema que originou a busca, inclusive fora do alfabeto latino', async ({ page }) => {
+  const spaces = examples()
+  spaces[0].categories[0].notes = [{ ...spaces[0].categories[0].notes[0], body: '한국 👩🏽‍🔬 Cafe\u0301' }]
+  await page.addInitScript(spaces => {
+    localStorage.setItem('calango:prototype:v1', JSON.stringify({ spaces, profile: 'Teste' }))
+  }, spaces)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/workspaces/personal')
+  for (const [term, expected] of [['구', '국'], ['국', '국'], ['👩', '👩🏽‍🔬'], ['cafe', 'Café']]) {
+    await trigger(page).click()
+    await search(page).fill(term)
+    await page.getByRole('option').first().click()
+    const match = page.locator('.note-text mark')
+    await expect(match).toHaveCount(1)
+    expect((await match.innerText()).normalize('NFC')).toBe(expected)
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('oito mil realces não dividem a folha em milhares de elementos e acompanham a edição', async ({ page }) => {
+  const spaces = examples()
+  spaces[0].categories[0].notes[0].body = 'a casa da rua '.repeat(1600)
+  await page.addInitScript(spaces => {
+    localStorage.setItem('calango:prototype:v1', JSON.stringify({ spaces, profile: 'Teste' }))
+  }, spaces)
+  await page.goto('/workspaces/personal')
+  await trigger(page).click()
+  await search(page).fill('a')
+  await page.getByRole('option').first().click()
+  const count = () => page.evaluate(() => CSS.highlights.get('note-results')?.size)
+  await expect.poll(count).toBe(8000)
+  await expect(page.locator('.note-text mark')).toHaveCount(1)
+  await page.locator('.note-text').click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.type('a')
+  await expect.poll(count).toBe(8001)
+  await page.keyboard.press('Escape')
+  await expect.poll(count).toBeUndefined()
+})

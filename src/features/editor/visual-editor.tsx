@@ -14,7 +14,7 @@ import remarkGfm from 'remark-gfm'
 import { blockComponents, draggable, links, lists } from './blocks'
 import { BlockMenu, blockMenuPlugin } from './block-menu'
 import { SelectionTools } from './selection-tools'
-import { searchDecorator, searchMatch } from './search-matches'
+import { searchDecorator, searchMatch, useLargeHighlights } from './search-matches'
 
 const markdown = MarkdownPlugin.configure({
   options: { remarkPlugins: [remarkGfm], remarkStringifyOptions: { bullet: '-' } },
@@ -51,6 +51,7 @@ export default function VisualEditor({ initial, term, workspace, viewport, onCha
     },
   })
 
+  useLargeHighlights(viewport, term)
   // Aguarde a montagem do Plate. Reposicionar só na abertura deixa a leitura
   // e a edição livres, mesmo quando o texto muda ou a nota é salva.
   useLayoutEffect(() => {
