@@ -2,11 +2,38 @@
 
 Artes originais do projeto, geradas com o ImageGen. Cada arquivo WebP mantém a transparência e as dimensões do original. O nome da imagem de origem identifica o PNG da sessão. As referências de edição também são ilustrações originais desta sessão.
 
-## public/calango.webp
+## Calango da abertura e identidade visual
 
-Origem `exec-3f9ab171-234a-4ea0-aa7c-ea98417ac0a1.png`  
-Referências `exec-d19952ff-18ed-46d7-8a1e-b718c8b9fe7f.png`
+O ImageGen integrado gerou duas ilustrações com fundo transparente. A primeira substituiu o calango com o caderno. A segunda usa a cabeça desse mesmo animal como referência para a marca e o ícone da aba.
 
+| Arquivo | Dimensões | PNG de origem |
+| --- | --- | --- |
+| `public/calango.webp` | 1024 × 1536, qualidade 93% | `exec-dd01f9b5-85e1-4c40-bb41-96b0ee24ceb8.png` |
+| `public/calango-marca.png` | 180 × 180 | `exec-8c17bd4f-c54e-42b5-8b82-3ca6aa0abcb6.png` |
+| `public/favicon.ico` | 16, 32 e 48 px | Mesmo PNG da marca, com três tamanhos no arquivo ICO |
+
+O desenho de abertura usou a versão anterior (`exec-3f9ab171-234a-4ea0-aa7c-ea98417ac0a1.png`) para preservar a composição e as capas do tatu e da arara como referências de lápis de cor.
+
+<details>
+<summary>Prompts do ImageGen para a abertura e a marca</summary>
+
+### Abertura
+
+```text
+Use case: style-transfer. Redraw the first attached image as a single isolated colored-pencil illustration for the home page of Diacho Calango. The first reference is the old artwork to replace: keep the similar footprint, color family and composition of ONE green calango on top of ONE warm orange ochre rock, but completely replace the anthropomorphic figure with a natural wild Brazilian lizard. Images 2 (armadillo) and 3 (macaw) are strictly the target drawing style; do not depict those species.
+Draw a recognizably real little Brazilian sun-basking calango, alert in a graceful side view looking to the upper right. Long, lean olive and grass green body with a warm sunny yellow throat, loose turquoise blue speckles and a few darker stripes, small natural dark brown reptile eye with a tiny glint, tapered wedge-shaped head with mouth closed and neutral. Four natural splayed lizard legs, toes resting on the stone, strong folded back legs, chest raised by the forelegs, belly close to the surface, from hips on the left and upward on a diagonal to its lifted head at the upper right. One long beautifully tapering tail flowing down over the front left edge of the stone in an S curve. Let the animal be large and prominent, stretching across most of the width, with a clear readable silhouette. No human mannerisms, no human expression, no smile, no human hands or feet, no seated pose, no clothing, no book, no pencil as an object, no accessories, no dorsal crest.
+The rock is a simple chunky sunlit boulder with a slanted broad top, a few big softly angular facets and fine cracks, warm peach, apricot, russet and burnt sienna. One or two tiny wisps of grass at the foot of the rock at most. No surrounding landscape or regional symbols. Draw BOTH the rock and animal with the same unmistakably hand-drawn school colored-pencil technique as the armadillo and macaw references: thin wobbly graphite outlines, enthusiastic overlapping short uneven strokes, patches of cross-hatching, varying pressure, vibrant layered colors with many deliberately uncolored small WHITE paper flecks, streaks and little missed areas INSIDE the drawing, a child's careful natural history drawing with tactile dry pencil grain. Preserve the charm of real pencil marks, no digital airbrushing, no photorealism, no polished cartoon vector finish or 3D.
+Composition: portrait canvas similar to the original file, near-square combined silhouette, centered, full rock and full tail visible; the top of the head near the upper edge, the stone filling the lower half. Narrow clear side margins. Keep the overall width relative to height close to the calango and rock in image 1. True transparent alpha everywhere outside the drawing. No white border or cutout outline, no page or paper rectangle, no shadow outside the silhouette, no background, no sky, no text, no typography, no watermark. Output only one finished illustration.
+```
+
+### Marca e favicon
+
+```text
+Use case: logo-brand. Edit the supplied approved pencil illustration to isolate and adapt the HEAD ONLY for a tiny square brand icon used at 16 and 36 px. One single cutout, facing right. Reproduce the exact recognizable natural calango lizard's face in the reference: olive and grass-green upper head, rich dark-brown stripe through the eye continuing back, yellow lemon underjaw, a few distinctive turquoise-blue spots toward the back of the head, one warm dark amber-brown eye with a large near-black pupil and tiny glint, one subtle nostril. Same wedge-shaped rounded snout, nearly horizontal right-facing profile tilted slightly up. Closely frame the full head and just a short elegantly curved taper of the neck pointing down-left to create a compact balanced square silhouette. Finish the lower left of the neck with a deliberately softly rounded slanted contour. Keep it an actual small Brazilian lizard, non-humanized, gentle neutral closed jaw, no smile.
+Draw the tiny icon faithfully with the same clearly visible irregular colored pencil grain, short expressive strokes and a few white slivers within the colors as the supplied reference. Simplify the scale detail for very small legibility: clean strong silhouette, distinct green, gold and turquoise areas, one legible dark eye and clear dark umber hand-drawn pencil outline. The head is paramount and should fill nearly the entire square, just a small safety margin on all sides. No body, no limbs, no tail, no rock, no scene. No lettering, no logo text, no pencil object, no badge, no white sticker edge, no circle behind the animal, no surrounding glow, shadow or paper rectangle. True transparent alpha outside silhouette on a square 1:1 canvas. Output one single mark, not a presentation sheet.
+```
+
+</details>
 One precise edit to the supplied transparent illustration, nothing else. REMOVE the brown leather star HAT and its dangling leather straps completely. Restore the natural top of the lizard's bare green head with gentle blue-green speckled scales and a smooth subtly rounded silhouette, like a friendly small green Brazilian lizard. No hat, no hair, no accessories on the head. The user loves this exact character and only wants the hat gone. Preserve this happy facial expression and this exact anthropomorphized relaxed position sitting upright writing with a yellow pencil in a little open red journal, his same spotted green body, dangling green legs, tail, huge warm ochre caatinga rock, golden grass and cactus at the foot of the rock. Keep the exact artwork, colors, warm hand-drawn outlines, dry colored pencil and gouache on paper texture, same perspective and proportions. No other alterations. Uncropped isolated spot illustration on transparent PNG alpha as in input, no background, no words, no ground shadow.
 
 ## Animais transparentes das capas

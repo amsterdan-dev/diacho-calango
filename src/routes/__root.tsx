@@ -11,7 +11,8 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: styles },
-      { rel: 'icon', href: '/calango.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { rel: 'apple-touch-icon', href: '/calango-marca.png', sizes: '180x180' },
     ],
   }),
   component: () => <LibraryProvider><Outlet /></LibraryProvider>,

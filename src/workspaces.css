@@ -57,8 +57,7 @@
 .picker-brand span {
   width: 36px;
   height: 35px;
-  background: url(/calango.webp) 49% 9% / 344% auto no-repeat;
-  border-radius: 50%;
+  background: url(/calango-marca.png) center / contain no-repeat;
 }
 .picker-brand:hover { background: transparent; color: #11110f; }
 .picker-account, .picker-nav { display: flex; align-items: center; }
@@ -187,12 +186,18 @@
   font-variation-settings: 'opsz' 95;
   letter-spacing: .016em;
 }
+/* Na horizontal, a cauda e a cabeça ficam entre as duas palavras. */
+@media (aspect-ratio > 1/1) {
+  .home-intro h1 text:first-child { transform-origin: left; scale: .86 1; }
+  .home-intro h1 text:last-child { transform-origin: right; scale: .78 1; }
+}
 .home-mascot {
   position: absolute;
   top: 35%;
   width: min(37vw, 68dvh);
   left: 50%;
-  translate: -50% -8.65%;
+  /* A cabeça começa abaixo da margem transparente da ilustração. */
+  translate: -50% -12.25%;
   user-select: none;
   pointer-events: none;
 }

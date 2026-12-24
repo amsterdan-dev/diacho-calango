@@ -53,7 +53,7 @@ components:
 
 ## Capas de workspace
 
-O [catálogo da fauna brasileira](docs/fauna.md) reúne 30 animais. Consulte as miniaturas e busque o nome científico antes de criar outra capa. O calango da abertura mantém seu lugar na marca.
+O [catálogo da fauna brasileira](docs/fauna.md) reúne 30 animais. Consulte as miniaturas e busque o nome científico antes de criar outra capa. O calango da abertura apoia as quatro patas na pedra. O perfil da cabeça, com a garganta amarela e as pintas azuis, identifica a marca no cabeçalho e o ícone da aba.
 
 Cada capa combina um tom de céu, uma folha de caderno e um animal em pose natural. O lápis de cor e a aquarela deixam falhas por onde aparecem as pautas. A imagem transparente contém apenas o desenho. O componente `WorkspaceCover` mantém a mesma folha na lista e no workspace aberto. As três capas iniciais continuam associadas a Pessoal, Trabalho e Estudos.
 

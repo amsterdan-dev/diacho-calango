@@ -31,9 +31,11 @@
 
 ## Navegação entre workspaces
 
-A página inicial abre com o nome **Diacho Calango** e o calango escrevendo no caderno. As próximas seções mostram um workspace por tela, com encaixe vertical. O nome à direita fica centralizado na altura da tela. Apenas o link no nome e na seta ao lado abre o workspace.
+A página inicial abre com o nome **Diacho Calango** e um [calango sobre uma pedra](../public/calango.webp), desenhado a lápis de cor. Nas telas horizontais, o nome dá espaço à ilustração entre as duas palavras. Nas verticais, fica acima dela. As próximas seções mostram um workspace por tela, com encaixe vertical. O nome à direita fica centralizado na altura da tela. Apenas o link no nome e na seta ao lado abre o workspace.
 
 O seletor fica no topo no computador e no rodapé no celular. Clicar no centro abre um índice para ir a qualquer seção. As setas, a roda do mouse, o toque e as teclas de navegação percorrem as seções. **Home** e a marca voltam à abertura. **End** leva ao último workspace.
+
+A [marca do cabeçalho](../public/calango-marca.png) mostra o perfil do calango na home e nos workspaces. O mesmo desenho identifica o atalho na tela de início e o [favicon](../public/favicon.ico) de 16, 32 e 48 pixels.
 
 Na home, as fontes Imbue e Instrument Serif são locais. O [Motion](https://motion.dev/) acompanha a rolagem para misturar as cores do céu e movimentar as ilustrações. Com movimento reduzido, as setas levam direto à seção e os animais ficam imóveis. Os controles continuam sendo componentes do shadcn/ui.
 

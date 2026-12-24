@@ -28,7 +28,7 @@ function Opening({ position, reduced }: ScrollScene) {
       </h1>
       <motion.div className="home-mascot" style={{ y: reduced ? 0 : drift }}>
         <motion.img src="/calango.webp" width="1024" height="1536" fetchPriority="high" draggable={false}
-          alt="Calango sentado sobre uma pedra, escrevendo num caderno vermelho."
+          alt="Calango verde com pintas azuis e a cauda curvada sobre uma pedra alaranjada."
           initial={reduced ? false : { y: '8%', rotate: -3 }} animate={{ y: '0%', rotate: 0 }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }} />
       </motion.div>

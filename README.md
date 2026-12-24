@@ -85,7 +85,7 @@ Na home, clique em **Novo workspace**, digite o nome e escolha uma das [30 capas
 
 A [paleta das capas](docs/paleta.png) mostra o fundo de cada animal. Para ajustar um tom na home e no workspace aberto, altere o campo `color` em [animals.json](src/lib/animals.json). A [documentação da paleta](docs/fauna.md#cor-de-cada-capa) explica como atualizar a prévia.
 
-A página inicial (`/`) abre com o calango escrevendo sobre uma pedra. Abaixo da abertura, cada workspace ocupa uma tela, com uma ilustração, uma cor e os totais de categorias e notas. A rolagem, o gesto vertical no celular, o índice e as setas percorrem as seções. Para entrar, clique no nome à direita. Criar um workspace posiciona a lista na nova seção para que a pessoa confirme a entrada pelo nome.
+A página inicial (`/`) abre com o calango desenhado a lápis de cor sobre uma pedra alaranjada. Abaixo da abertura, cada workspace ocupa uma tela, com uma ilustração, uma cor e os totais de categorias e notas. A rolagem, o gesto vertical no celular, o índice e as setas percorrem as seções. Para entrar, clique no nome à direita. Criar um workspace posiciona a lista na nova seção para que a pessoa confirme a entrada pelo nome.
 
 Cada workspace tem seu próprio endereço (`/workspaces/$workspaceId`). O app abre a primeira categoria desse workspace. Se o identificador não existir, a tela oferece um link de volta à lista. O nome continua visível durante a escrita, inclusive no celular.
 
