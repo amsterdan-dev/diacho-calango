@@ -1,0 +1,190 @@
+/* O diálogo é a própria folha. O Motion mede a origem e controla as duas direções. */
+[data-slot=dialog-overlay]:has(+ .editor) {
+  background-color: #28252d58;
+  backdrop-filter: blur(7px);
+  animation: none;
+}
+.editor[data-slot=dialog-content] {
+  --editor-w: min(860px, 100vw - 72px);
+  --editor-h: min(880px, 87dvh);
+  --editor-start: calc(var(--margin-x) + 49px);
+  --editor-end: clamp(36px, 5vw, 70px);
+  inset: 0;
+  margin: auto;
+  translate: none;
+  width: var(--editor-w);
+  height: var(--editor-h);
+  max-width: none;
+  display: block;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #353230;
+  transition: none;
+  animation: none;
+}
+.editor .sheet-preview { position: absolute; inset: 0 auto auto 0; opacity: 0; pointer-events: none; }
+.editor:not([data-moving]) .sheet-preview, .editor[data-turn] .sheet-preview { display: none; }
+.sheet-preview .open-note {
+  flex: none;
+  transform-origin: top left;
+  transform: scale(var(--title-scale, 1));
+  width: var(--title-width, 100%);
+}
+.sheet-preview :is(time, .options, .note-preview) { opacity: var(--ink, 1); }
+.sheet-preview .note-preview { transform: translateY(calc((var(--title-scale, 1) - 1) * 36px)); }
+.editor[data-turn] { container-type: inline-size; }
+.editor[data-turn] .paper-coil::after { inset-block-start: min(24%, 190px); }
+.editor[data-moving]:not([data-turn]) { overflow: clip; }
+.editor[data-moving=close] .editor-form { pointer-events: none; }
+.editor[data-moving]:not([data-turn]) .editor-form { container-type: inline-size; }
+.editor[data-moving]:not([data-turn]) .editor-scroll {
+  /* Estreita o degradê conforme o papel revela a largura do texto. */
+  mask-image: linear-gradient(to right, black calc(100cqw - min(84px, 100% - 100cqw)), transparent 100cqw);
+}
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  height: var(--editor-h);
+}
+.editor-scroll { width: var(--editor-w); }
+.editor-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  margin-left: calc(var(--margin-x) + 1px);
+  padding: 18px 22px 18px 30px;
+  border-bottom: 1px solid var(--rule);
+}
+.editor-location {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  margin-right: auto;
+  min-width: 0;
+  font: 460 1.55rem/1.12 'Imbue Variable', Georgia, serif;
+  color: color-mix(in srgb, var(--workspace-ink) 64%, #232126);
+}
+.editor-location span { min-width: 0; overflow-wrap: anywhere; }
+.editor-location svg { width: 16px; height: 16px; }
+.editor-header .save-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: #6b6561;
+  font-size: .84rem;
+}
+.save-state svg { color: var(--workspace-ink); width: 16px; height: 16px; }
+.editor .save-note {
+  background-color: #41403e;
+  color: #fff;
+  font: 460 1.18rem/1 'Imbue Variable', Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  border-radius: 999px;
+  padding-inline: 24px;
+}
+.editor .save-note:disabled { background-color: var(--chosen); color: var(--workspace-ink); opacity: 1; }
+.editor .save-note:hover { background-color: var(--workspace-ink); }
+.editor .close-note { border-radius: 50%; }
+.editor .close-note svg { width: 20px; height: 20px; }
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(24px, 4dvh, 46px) var(--editor-end) 0 var(--editor-start);
+}
+.editor-title {
+  position: relative;
+  flex: none;
+  margin-bottom: 22px;
+  font: 400 clamp(2.35rem, 4.3vw, 3.25rem)/1.15 'Instrument Serif', Georgia, serif;
+}
+/* O campo continua editável. A camada atrás dele pinta apenas os destaques. */
+.editor-title .title-highlights {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+.editor[data-moving] .title-highlights { opacity: 0; }
+.editor-page mark {
+  background-color: #f7d491;
+  color: inherit;
+  border-radius: 3px;
+}
+.editor .note-title {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 1.15em;
+  height: auto;
+  width: 100%;
+  box-shadow: none;
+  resize: none;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.editor :is(.note-text, .paper-coil) { --line: 34px; }
+.editor .note-text {
+  --gutter: 41px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: #46413d;
+  line-height: var(--line);
+  min-height: 0;
+}
+.editor .note-block { flex: none; padding-block: 0; }
+.editor .block-gutter { top: 0; height: var(--line); }
+.editor .note-block::before, .editor .note-text::after {
+  content: '';
+  display: block;
+  background: var(--ruling) top / 100% var(--line);
+  pointer-events: none;
+}
+.editor .note-block::before {
+  position: absolute;
+  inset: 0 calc(16px - var(--editor-end)) 0 calc(var(--margin-x) + 1px - var(--editor-start) + var(--gutter));
+  z-index: -1;
+}
+.editor .note-text::after {
+  margin-inline: calc(var(--margin-x) + 1px - var(--editor-start)) calc(16px - var(--editor-end));
+  flex: 1;
+  min-height: var(--line);
+}
+.editor .note-block:has(table, pre, [data-slot=separator])::before { background: none; }
+.editor .note-block :is(h1,h2,h3,h4,h5,h6) { line-height: var(--line); }
+.editor .note-block:has(.note-task, ul, ol) > div:last-child { padding-left: 22px; }
+.editor .note-task > span:first-child { height: var(--line); }
+.editor-page .note-title::placeholder { color: #837d76; }
+.editor [data-slot=scroll-area-thumb] { background-color: #716b624d; }
+
+@media (max-width: 790px), (max-aspect-ratio: 1/1) {
+  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 36px); --editor-h: 92dvh; }
+}
+@media (max-width: 600px) {
+  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 16px); --editor-h: calc(100dvh - 24px);
+    --editor-start: calc(var(--margin-x) + 34px); --editor-end: 19px; }
+  .editor-header { padding: 12px 9px 12px 12px; gap: 8px; flex-wrap: wrap; }
+  .editor-location { font-size: 1.25rem; gap: 3px; }
+  .editor-header .save-state { font-size: .75rem; gap: 2px; }
+  .editor-header .save-note { padding-inline: 15px; font-size: 1.06rem; }
+  .editor-page { padding-top: 22px; }
+  .editor :is(.note-text, .paper-coil) { --line: 30px; }
+  .editor .note-text { --gutter: 33px; }
+  .editor-title { margin-bottom: 13px; font-size: 2rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .editor[data-slot=dialog-content] { --editor-h: 96dvh; }
+  .editor-header { padding-block: 6px; }
+  .editor-page { padding-top: 18px; }
+}

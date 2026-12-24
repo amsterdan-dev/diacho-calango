@@ -7,13 +7,14 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { useSheetMotion } from '@/hooks/use-sheet-motion'
-import type { Note, Workspace } from '@/lib/notes'
-import { StorageWarning, useLibrary } from './library'
-import { NoteSummary } from './note-row'
-import { Highlight } from './search-highlight'
+import { useSheetMotion } from './use-sheet-motion'
+import type { Note, Workspace } from '@/features/library/model'
+import { StorageWarning, useLibrary } from '@/features/library/library'
+import { NoteSummary } from '../list/note-row'
+import { Highlight } from '@/features/search/search-highlight'
 
-const VisualEditor = lazy(() => import('./visual-editor'))
+// Lista e busca funcionam sem baixar o Plate. Mantenha este import assíncrono.
+const VisualEditor = lazy(() => import('@/features/editor/visual-editor'))
 type Props = {
   note: Note
   term?: string

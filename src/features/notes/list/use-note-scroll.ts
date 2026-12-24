@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 import { scroll } from 'motion'
-import { noteScrolling } from '@/lib/note-scrolling'
-import { paperRoll } from '@/lib/paper-roll'
+import { noteScrolling } from './note-scrolling'
+import { paperRoll } from './paper-roll'
 
+/** Vincula o viewport real do ScrollArea ao filtro SVG da mesma categoria.
+ * Cada montagem administra os próprios observadores, eventos e mola. */
 export function useNoteScroll() {
   const viewport = useRef<HTMLDivElement>(null)
   const roll = useRef<SVGFilterElement>(null)

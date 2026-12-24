@@ -103,35 +103,6 @@
 /* A categoria vazia aparece quando a última folha termina de sair. */
 .notes:empty, .notes:not(:empty) + [data-slot=empty] { display: none; }
 
-/* A máscara recorta só o papel. Os furos mostram a cena mesmo por cima do modal. */
-.sheet {
-  --binding: clamp(24px, 2.1vw, 31px);
-  --hem: 0px;
-  --margin-x: calc(var(--binding) + clamp(6px, .9vw, 14px));
-  --margin-color: color-mix(in srgb, var(--color-primary) 48%, transparent);
-  --rule: #78a3bb50;
-  --ruling: linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0);
-  --sheet-shadow: drop-shadow(0 2px 1px #4727140e) drop-shadow(0 5px 7px #41280e19);
-  isolation: isolate;
-}
-/* A última perfuração só aparece quando cabe por inteiro. */
-@supports (width: mod(100%, 1px)) {
-  .sheet { --hem: mod(100% + var(--binding) * .2, var(--binding)); }
-}
-.sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, transparent var(--margin-x), var(--margin-color) var(--margin-x) calc(var(--margin-x) + 1.4px), transparent 0),
-    url('./paper-fibers.svg'), linear-gradient(112deg, #fffefb, #fcfaf6);
-  mask:
-    url('./paper-edge.svg') left top / var(--binding) calc(3 * var(--binding)) repeat-y,
-    linear-gradient(black 0 0) left bottom / var(--binding) var(--hem) no-repeat,
-    linear-gradient(black 0 0) right / calc(100% - var(--binding) + 1px) 100% no-repeat;
-}
 .note, .sheet-preview {
   container-type: inline-size;
   display: block;
@@ -183,7 +154,7 @@
   border-radius: 0 0 50% 50% / 0 0 calc(var(--diameter) * .12) calc(var(--diameter) * .12);
   background:
     linear-gradient(to right, #52341c66, #7954352b 7%, transparent 28%, #fff8 43%, transparent 60%, #6c452321 82%, #51321765),
-    url('./paper-fibers.svg') calc(var(--turn) * -520px) 0,
+    url('../../styles/paper-fibers.svg') calc(var(--turn) * -520px) 0,
     linear-gradient(#fffefb, #fcf8f1);
   pointer-events: none;
 }
@@ -192,25 +163,17 @@
   position: absolute;
   width: 100%;
   aspect-ratio: 1;
-  background: url('./paper-coil.svg') center / contain no-repeat;
+  background: url('./paper/paper-coil.svg') center / contain no-repeat;
   transform: translateY(-50%) scaleY(.25) rotate(calc(var(--turn) * -2.5turn));
 }
 .paper-coil::after {
   content: '';
   position: absolute;
   inset: 41% 0 calc(var(--diameter) * .18 + 12px);
-  background: url('./paper-coil-lines.svg') center bottom / 100% var(--line);
+  background: url('./paper/paper-coil-lines.svg') center bottom / 100% var(--line);
   mask-image: linear-gradient(to right, #0009, #0003 40%, #000c);
 }
 .note :is(.open-note, .options) { transition-property: color, background-color; }
-.note-summary, .paper-coil, .workspace-cover::after {
-  --end-x: clamp(14px, 4cqw, 30px);
-  --line: clamp(24px, 4.6cqw, 29px);
-}
-.note-preview, .workspace-cover::after {
-  background: var(--ruling) top / 100% var(--line);
-  margin-inline: calc(var(--margin-x) + 1px) calc(var(--end-x) * .7);
-}
 .note-summary {
   --inset-x: calc(var(--margin-x) + clamp(13px, 3.4cqw, 24px));
   display: flex;
@@ -284,176 +247,6 @@
   .note-heading .open-note { font-size: 1.36rem; }
 }
 
-/* O diálogo é a própria folha. O Motion mede a origem e controla as duas direções. */
-[data-slot=dialog-overlay]:has(+ .editor) {
-  background-color: #28252d58;
-  backdrop-filter: blur(7px);
-  animation: none;
-}
-.editor[data-slot=dialog-content] {
-  --editor-w: min(860px, 100vw - 72px);
-  --editor-h: min(880px, 87dvh);
-  --editor-start: calc(var(--margin-x) + 49px);
-  --editor-end: clamp(36px, 5vw, 70px);
-  inset: 0;
-  margin: auto;
-  translate: none;
-  width: var(--editor-w);
-  height: var(--editor-h);
-  max-width: none;
-  display: block;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: #353230;
-  transition: none;
-  animation: none;
-}
-.editor .sheet-preview { position: absolute; inset: 0 auto auto 0; opacity: 0; pointer-events: none; }
-.editor:not([data-moving]) .sheet-preview, .editor[data-turn] .sheet-preview { display: none; }
-.sheet-preview .open-note {
-  flex: none;
-  transform-origin: top left;
-  transform: scale(var(--title-scale, 1));
-  width: var(--title-width, 100%);
-}
-.sheet-preview :is(time, .options, .note-preview) { opacity: var(--ink, 1); }
-.sheet-preview .note-preview { transform: translateY(calc((var(--title-scale, 1) - 1) * 36px)); }
-.editor[data-turn] { container-type: inline-size; }
-.editor[data-turn] .paper-coil::after { inset-block-start: min(24%, 190px); }
-.editor[data-moving]:not([data-turn]) { overflow: clip; }
-.editor[data-moving=close] .editor-form { pointer-events: none; }
-.editor[data-moving]:not([data-turn]) .editor-form { container-type: inline-size; }
-.editor[data-moving]:not([data-turn]) .editor-scroll {
-  /* Estreita o degradê conforme o papel revela a largura do texto. */
-  mask-image: linear-gradient(to right, black calc(100cqw - min(84px, 100% - 100cqw)), transparent 100cqw);
-}
-.editor-form {
-  display: flex;
-  flex-direction: column;
-  height: var(--editor-h);
-}
-.editor-scroll { width: var(--editor-w); }
-.editor-header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 14px;
-  margin-left: calc(var(--margin-x) + 1px);
-  padding: 18px 22px 18px 30px;
-  border-bottom: 1px solid var(--rule);
-}
-.editor-location {
-  display: flex;
-  align-items: center;
-  gap: .4em;
-  margin-right: auto;
-  min-width: 0;
-  font: 460 1.55rem/1.12 'Imbue Variable', Georgia, serif;
-  color: color-mix(in srgb, var(--workspace-ink) 64%, #232126);
-}
-.editor-location span { min-width: 0; overflow-wrap: anywhere; }
-.editor-location svg { width: 16px; height: 16px; }
-.editor-header .save-state {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  color: #6b6561;
-  font-size: .84rem;
-}
-.save-state svg { color: var(--workspace-ink); width: 16px; height: 16px; }
-.editor .save-note {
-  background-color: #41403e;
-  color: #fff;
-  font: 460 1.18rem/1 'Imbue Variable', Georgia, serif;
-  text-transform: uppercase;
-  letter-spacing: .045em;
-  border-radius: 999px;
-  padding-inline: 24px;
-}
-.editor .save-note:disabled { background-color: var(--chosen); color: var(--workspace-ink); opacity: 1; }
-.editor .save-note:hover { background-color: var(--workspace-ink); }
-.editor .close-note { border-radius: 50%; }
-.editor .close-note svg { width: 20px; height: 20px; }
-.editor-page {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: clamp(24px, 4dvh, 46px) var(--editor-end) 0 var(--editor-start);
-}
-.editor-title {
-  position: relative;
-  flex: none;
-  margin-bottom: 22px;
-  font: 400 clamp(2.35rem, 4.3vw, 3.25rem)/1.15 'Instrument Serif', Georgia, serif;
-}
-/* O campo continua editável. A camada atrás dele pinta apenas os destaques. */
-.editor-title .title-highlights {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-  user-select: none;
-}
-.editor[data-moving] .title-highlights { opacity: 0; }
-.editor-page mark {
-  background-color: #f7d491;
-  color: inherit;
-  border-radius: 3px;
-}
-.editor .note-title {
-  position: relative;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  min-height: 1.15em;
-  height: auto;
-  width: 100%;
-  box-shadow: none;
-  resize: none;
-  overflow-wrap: anywhere;
-  font: inherit;
-}
-.editor :is(.note-text, .paper-coil) { --line: 34px; }
-.editor .note-text {
-  --gutter: 41px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  color: #46413d;
-  line-height: var(--line);
-  min-height: 0;
-}
-.editor .note-block { flex: none; padding-block: 0; }
-.editor .block-gutter { top: 0; height: var(--line); }
-.editor .note-block::before, .editor .note-text::after {
-  content: '';
-  display: block;
-  background: var(--ruling) top / 100% var(--line);
-  pointer-events: none;
-}
-.editor .note-block::before {
-  position: absolute;
-  inset: 0 calc(16px - var(--editor-end)) 0 calc(var(--margin-x) + 1px - var(--editor-start) + var(--gutter));
-  z-index: -1;
-}
-.editor .note-text::after {
-  margin-inline: calc(var(--margin-x) + 1px - var(--editor-start)) calc(16px - var(--editor-end));
-  flex: 1;
-  min-height: var(--line);
-}
-.editor .note-block:has(table, pre, [data-slot=separator])::before { background: none; }
-.editor .note-block :is(h1,h2,h3,h4,h5,h6) { line-height: var(--line); }
-.editor .note-block:has(.note-task, ul, ol) > div:last-child { padding-left: 22px; }
-.editor .note-task > span:first-child { height: var(--line); }
-.editor-page .note-title::placeholder { color: #837d76; }
-.editor [data-slot=scroll-area-thumb] { background-color: #716b624d; }
-
 @media (max-width: 980px) {
   .notebook .category-nav > button:not(.picker-index) { width: 33px; }
 }
@@ -462,7 +255,6 @@
   .notebook .category-nav > button:not(.picker-index) { width: 40px; }
   .note-stage { margin-bottom: calc(var(--inset) + var(--control) + 6px); }
   .notes { padding-bottom: clamp(14px, 4dvh, 40px); }
-  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 36px); --editor-h: 92dvh; }
 }
 @media (max-aspect-ratio: 1/1) {
   .notebook { padding-top: 42dvh; }
@@ -490,26 +282,11 @@
   .new-note span { display: none; }
   .workspace-name { font-size: 1.9rem; }
 }
-@media (max-width: 600px) {
-  .editor[data-slot=dialog-content] { --editor-w: calc(100vw - 16px); --editor-h: calc(100dvh - 24px);
-    --editor-start: calc(var(--margin-x) + 34px); --editor-end: 19px; }
-  .editor-header { padding: 12px 9px 12px 12px; gap: 8px; flex-wrap: wrap; }
-  .editor-location { font-size: 1.25rem; gap: 3px; }
-  .editor-header .save-state { font-size: .75rem; gap: 2px; }
-  .editor-header .save-note { padding-inline: 15px; font-size: 1.06rem; }
-  .editor-page { padding-top: 22px; }
-  .editor :is(.note-text, .paper-coil) { --line: 30px; }
-  .editor .note-text { --gutter: 33px; }
-  .editor-title { margin-bottom: 13px; font-size: 2rem; }
-}
 @media (max-height: 520px) and (orientation: landscape) {
   .notebook { padding-top: calc(var(--inset) + var(--control) + 8px); }
   .workspace-name { font-size: 2rem; }
   .note-stage { margin-bottom: 0; }
   .notes { padding-block: 13px 40px; }
-  .editor[data-slot=dialog-content] { --editor-h: 96dvh; }
-  .editor-header { padding-block: 6px; }
-  .editor-page { padding-top: 18px; }
 }
 @media (max-width: 590px) and (max-height: 520px) and (orientation: landscape) {
   .notebook .category-nav > button:not(.picker-index) { width: 32px; }

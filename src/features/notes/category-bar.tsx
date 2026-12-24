@@ -5,7 +5,7 @@ import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
-import type { Category } from '@/lib/notes'
+import type { Category } from '@/features/library/model'
 
 type CategoryBarProps = {
   index: number

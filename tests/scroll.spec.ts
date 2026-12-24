@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { examples } from '../src/lib/notes'
+import { examples } from '../src/features/library/examples'
 
 const viewport = '.notes-scroll [data-slot=scroll-area-viewport]'
 

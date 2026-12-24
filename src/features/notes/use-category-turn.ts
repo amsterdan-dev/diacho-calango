@@ -1,6 +1,6 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
-import { clearCoil, coilTiming, drawCoil } from '@/lib/paper-coil'
+import { clearCoil, coilTiming, drawCoil } from './paper/paper-coil'
 
 function visibleSheets(stage: HTMLElement) {
   const viewport = stage.getBoundingClientRect()
@@ -23,6 +23,8 @@ function settleSheets(stage: HTMLElement, previous: DOMRect[]) {
   })
 }
 
+/** index é a categoria montada e target é a escolha mais recente. Os dois
+ * passam a coincidir quando as folhas fecham, antes de reabrir a coluna. */
 export function useCategoryTurn() {
   const stage = useRef<HTMLDivElement>(null)
   const progress = useRef(0)

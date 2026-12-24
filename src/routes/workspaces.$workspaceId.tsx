@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Notebook } from '@/components/notebook'
+import { Notebook } from '@/features/notes/notebook'
 
 export const Route = createFileRoute('/workspaces/$workspaceId')({
   component: WorkspacePage,

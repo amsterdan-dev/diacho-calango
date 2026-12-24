@@ -1,7 +1,7 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
-import { prepareNoteArrival } from '@/lib/note-scrolling'
-import { clearCoil, coilTiming, drawCoil } from '@/lib/paper-coil'
+import { prepareNoteArrival } from '../list/note-scrolling'
+import { clearCoil, coilTiming, drawCoil } from '../paper/paper-coil'
 
 function visibleSheet(sheet: HTMLElement) {
   const viewport = sheet.closest('[data-slot=scroll-area-viewport]')?.getBoundingClientRect()

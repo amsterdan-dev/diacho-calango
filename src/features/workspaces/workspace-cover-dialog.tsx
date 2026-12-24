@@ -6,9 +6,9 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { animalIds, animals, nextAnimal, type AnimalId } from '@/lib/animals'
-import type { Workspace } from '@/lib/notes'
-import { WorkspaceCover } from './workspace-cover'
+import { animalIds, animals, nextAnimal, type AnimalId } from '@/features/covers/animals'
+import type { Workspace } from '@/features/library/model'
+import { WorkspaceCover } from '@/features/covers/workspace-cover'
 
 type Props = {
   spaces: Workspace[]

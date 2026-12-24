@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { useLibrary, StorageWarning } from './library'
+import { useLibrary, StorageWarning } from '@/features/library/library'
 import { AppHeader } from './app-header'
-import { WorkspaceCover } from './workspace-cover'
-import { animals } from '@/lib/animals'
-import type { Workspace } from '@/lib/notes'
+import { WorkspaceCover } from '@/features/covers/workspace-cover'
+import { animals } from '@/features/covers/animals'
+import type { Workspace } from '@/features/library/model'
 
 type ScrollScene = { position: MotionValue<number>; reduced: boolean }
 

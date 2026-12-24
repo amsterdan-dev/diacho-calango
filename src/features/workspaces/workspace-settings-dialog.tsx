@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
 import {
@@ -9,10 +10,10 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { animals } from '@/lib/animals'
-import type { Workspace } from '@/lib/notes'
-import { nameProblem, useLibrary } from './library'
-import { WorkspaceCover } from './workspace-cover'
+import { animals } from '@/features/covers/animals'
+import { nameProblem, type Workspace } from '@/features/library/model'
+import { useLibrary } from '@/features/library/library'
+import { WorkspaceCover } from '@/features/covers/workspace-cover'
 import { WorkspaceCoverDialog } from './workspace-cover-dialog'
 
 type Props = {
@@ -51,6 +52,7 @@ function ConfirmDelete({ trigger, title, children, onConfirm }: {
 }
 
 export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
+  const router = useRouter()
   const { spaces, deleteSpace } = useLibrary()
   const others = spaces.filter(item => item.id !== space.id)
   const [name, setName] = useState(space.name)
@@ -194,7 +196,10 @@ export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
           </form>
         </ScrollArea>
         <DialogFooter className="create-actions">
-          <ConfirmDelete title="Excluir workspace?" onConfirm={() => deleteSpace(space.id)}
+          <ConfirmDelete title="Excluir workspace?" onConfirm={() => {
+            deleteSpace(space.id)
+            void router.navigate({ to: '/', replace: true, viewTransition: false })
+          }}
             trigger={<Button type="button" variant="ghost" className="delete-action"><Trash2 />Excluir workspace</Button>}>
             Você vai apagar o workspace “{space.name}” deste navegador{total ? ', incluindo ' + noteCount(total) : ''}.
             Essa ação não pode ser desfeita.

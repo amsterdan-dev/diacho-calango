@@ -1,19 +1,4 @@
-import type { AnimalId } from './animals'
-
-export type Note = {
-  id: string
-  title: string
-  body: string
-  updated: number
-}
-
-export type Category = { id: string; name: string; notes: Note[] }
-export type Workspace = {
-  id: string
-  name: string
-  icon: AnimalId
-  categories: Category[]
-}
+import type { Category, Workspace } from './model'
 
 type Examples = [string, string][]
 const offsets = [0, 1, 3, 5, 8]
@@ -102,29 +87,4 @@ export function examples(): Workspace[] {
       ]),
     ] },
   ]
-}
-
-export function dateLabel(time: number) {
-  const today = new Date()
-  const date = new Date(time)
-  if (date.toDateString() === today.toDateString()) return 'Hoje'
-  today.setDate(today.getDate() - 1)
-  if (date.toDateString() === today.toDateString()) return 'Ontem'
-  return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')
-}
-
-export function notePreview(text: string) {
-  return text.replace(/\n{2,}/g, '\n').replace(/^#{1,6} +|^> |^`{3}.*$|^\*{3}$/gm, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/~~(.+?)~~|`([^`]+)`/g, '$1$2')
-    .replace(/^[-*] \[([ x])\] /gm, (_, checked) => checked === 'x' ? '☑ ' : '☐ ')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/([*_])([^*_\n]+?)\1/g, '$2').replace(/^[-*] /gm, '• ')
-}
-
-export function normalized(value: string) {
-  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
-}
-
-export function defaultCategory(categories: Category[]) {
-  return categories.find(item => normalized(item.name) === 'geral') ?? categories[0]
 }

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
-import { animals, animalIds, nextAnimal, restoreAnimals, type AnimalId } from '../src/lib/animals'
-import { examples } from '../src/lib/notes'
+import { animals, animalIds, nextAnimal, restoreAnimals, type AnimalId } from '../src/features/covers/animals'
+import { examples } from '../src/features/library/examples'
 
 test('cada espécie tem uma capa e uma entrada no catálogo', () => {
   const files = readdirSync('public/animais').filter(file => file.endsWith('.webp'))

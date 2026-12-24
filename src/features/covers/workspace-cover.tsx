@@ -1,5 +1,5 @@
 import { motion, type MotionStyle } from 'motion/react'
-import type { AnimalId } from '@/lib/animals'
+import type { AnimalId } from './animals'
 
 type CoverProps = {
   icon: AnimalId

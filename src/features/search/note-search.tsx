@@ -6,10 +6,10 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { animals } from '@/lib/animals'
-import { normalized, type Workspace } from '@/lib/notes'
-import { indexNotes, searchNotes } from '@/lib/note-search'
-import { useLibrary } from './library'
+import { animals } from '@/features/covers/animals'
+import { normalized, type Workspace } from '@/features/library/model'
+import { indexNotes, searchNotes } from './index-notes'
+import { useLibrary } from '@/features/library/library'
 import { Highlight } from './search-highlight'
 
 function SearchDialog({ space, onClose }: { space?: Workspace; onClose: () => void }) {

@@ -1,6 +1,6 @@
 import { NodeApi, type NodeEntry } from 'platejs'
 import { createPlatePlugin } from 'platejs/react'
-import { matchRanges } from '@/lib/note-search'
+import { matchRanges } from '@/features/search/index-notes'
 
 // Decorações de leitura não alteram os nós do Plate nem o Markdown salvo.
 export const searchMatch = createPlatePlugin({

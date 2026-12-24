@@ -1,5 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
-import { LibraryProvider } from '@/components/library'
+import { LibraryProvider } from '@/features/library/library'
 import styles from '../styles.css?url'
 
 export const Route = createRootRoute({

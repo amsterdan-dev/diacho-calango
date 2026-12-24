@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Item, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { useOverviewMotion } from '@/hooks/use-overview-motion'
-import { notePreview, type Category, type Note, type Workspace } from '@/lib/notes'
-import { StorageWarning, useLibrary } from './library'
-import { NoteSummary } from './note-row'
+import { useOverviewMotion } from './use-overview-motion'
+import { notePreview, type Category, type Note, type Workspace } from '@/features/library/model'
+import { StorageWarning, useLibrary } from '@/features/library/library'
+import { NoteSummary } from '../list/note-row'
 
 type Props = {
   space: Workspace

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { examples } from '../src/lib/notes'
+import { examples } from '../src/features/library/examples'
 
 const trigger = (page: Page) => page.getByRole('button', { name: 'Buscar notas' })
 const search = (page: Page) => page.getByRole('combobox', { name: 'Buscar notas' })

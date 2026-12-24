@@ -1,24 +1,25 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useCategoryTurn } from '@/hooks/use-category-turn'
+import { useCategoryTurn } from './use-category-turn'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyTitle } from '@/components/ui/empty'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useNoteScroll } from '@/hooks/use-note-scroll'
-import { defaultCategory, type Workspace, type Note } from '@/lib/notes'
-import { nameProblem, StorageWarning, useLibrary } from './library'
-import { NotebookDialog } from './notebook-dialogs'
-import { AppHeader } from './app-header'
-import { WorkspaceCover } from './workspace-cover'
-import { WorkspaceSettingsDialog } from './workspace-settings-dialog'
-import { animals } from '@/lib/animals'
+import { useNoteScroll } from './list/use-note-scroll'
+import { defaultCategory, nameProblem, type Workspace, type Note } from '@/features/library/model'
+import { StorageWarning, useLibrary } from '@/features/library/library'
+import { NameDialog } from '@/components/name-dialog'
+import { DeleteNoteDialog } from './delete-note-dialog'
+import { AppHeader } from '@/features/workspaces/app-header'
+import { WorkspaceCover } from '@/features/covers/workspace-cover'
+import { WorkspaceSettingsDialog } from '@/features/workspaces/workspace-settings-dialog'
+import { animals } from '@/features/covers/animals'
 import { CategoryBar, NoteTools } from './category-bar'
-import { NoteList } from './note-row'
-import { NoteRoll } from './note-roll'
-import { NoteEditor } from './note-editor'
-import { NoteOverview, OverviewPreview } from './note-overview'
+import { NoteList } from './list/note-row'
+import { NoteRoll } from './list/note-roll'
+import { NoteEditor } from './editor/note-editor'
+import { NoteOverview, OverviewPreview } from './overview/note-overview'
 
 export function Notebook({ workspaceId }: { workspaceId: string }) {
   const { spaces, ready } = useLibrary()
@@ -48,7 +49,7 @@ function CategoryPage({ name, turning, children }: { name: string; turning: bool
 }
 
 function NotebookContent({ space }: { space: Workspace }) {
-  const { profile, updateSpace, storageError, remember, requestedNote, requestNote } = useLibrary()
+  const { updateSpace, storageError, remember, requestedNote, requestNote } = useLibrary()
   const [prompt, setPrompt] = useState<'category' | Note | null>(null)
   const [editor, setEditor] = useState<{ note: Note; term?: string; isNew?: boolean } | null>(null)
   const [settings, setSettings] = useState(false)
@@ -162,10 +163,13 @@ function NotebookContent({ space }: { space: Workspace }) {
           restoreFocus={() => trigger.current?.focus({ preventScroll: true })}
           onSave={saveNote} />
       )}
-      {prompt && (
-        <NotebookDialog prompt={prompt} workspace={space.id} profile={profile} error={error}
-          onConfirm={createCategory} onClose={() => setPrompt(null)}
-          onDelete={id => updateNotes(category.notes.filter(note => note.id !== id))} />
+      {prompt === 'category' ? (
+        <NameDialog heading="Nova categoria" label="Nome da categoria" action="Criar categoria"
+          workspace={space.id} error={error}
+          onConfirm={createCategory} onClose={() => setPrompt(null)} />
+      ) : prompt && (
+        <DeleteNoteDialog title={prompt.title} workspace={space.id} onClose={() => setPrompt(null)}
+          onDelete={() => updateNotes(category.notes.filter(note => note.id !== prompt.id))} />
       )}
     </main>
   )

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemHeader, ItemTitle } from '@/components/ui/item'
-import { dateLabel, notePreview, type Note } from '@/lib/notes'
-import { coilTiming, drawCoil } from '@/lib/paper-coil'
+import { dateLabel, notePreview, type Note } from '@/features/library/model'
+import { coilTiming, drawCoil } from '../paper/paper-coil'
 
 type NoteListProps = {
   notes: Note[]

@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test'
-import animals from '../src/lib/animals.json' with { type: 'json' }
+import animals from '../src/features/covers/animals.json' with { type: 'json' }
 
 // Com o app local em execução, use as folhas, a textura e as fontes da própria home.
 const browser = await chromium.launch({ channel: 'chrome' })

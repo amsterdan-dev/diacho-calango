@@ -11,10 +11,10 @@ import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { TouchBackend } from 'react-dnd-touch-backend'
 import remarkGfm from 'remark-gfm'
-import { blockComponents, draggable, links, lists } from './editor/blocks'
-import { BlockMenu, blockMenuPlugin } from './editor/block-menu'
-import { SelectionTools } from './editor/selection-tools'
-import { searchDecorator, searchMatch } from './editor/search-matches'
+import { blockComponents, draggable, links, lists } from './blocks'
+import { BlockMenu, blockMenuPlugin } from './block-menu'
+import { SelectionTools } from './selection-tools'
+import { searchDecorator, searchMatch } from './search-matches'
 
 const markdown = MarkdownPlugin.configure({
   options: { remarkPlugins: [remarkGfm], remarkStringifyOptions: { bullet: '-' } },

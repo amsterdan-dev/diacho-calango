@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
-import animals from '../src/lib/animals.json' with { type: 'json' }
+import animals from '../src/features/covers/animals.json' with { type: 'json' }
 
 // A grade usa imagens pequenas. A capa aberta continua usando o original.
 const directory = 'public/animais'

@@ -1,4 +1,4 @@
-import { normalized, notePreview, type Workspace } from './notes'
+import { normalized, notePreview, type Workspace } from '@/features/library/model'
 
 function searchable(text: string) {
   const value = text.normalize('NFC').replace(/\s+/g, ' ').trim()

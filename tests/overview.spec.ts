@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { examples } from '../src/lib/notes'
+import { examples } from '../src/features/library/examples'
 
 const overview = (page: Page) => page.locator('.note-overview')
 const trigger = (page: Page) => page.getByRole('button', { name: 'Visão geral', exact: true })

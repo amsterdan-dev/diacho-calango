@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Plus, Settings, UserRound } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -7,9 +7,12 @@ import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
-import { useLibrary } from './library'
-import { NoteSearch } from './note-search'
-import type { Workspace } from '@/lib/notes'
+import { useLibrary } from '@/features/library/library'
+import { NoteSearch } from '@/features/search/note-search'
+import { nameProblem, type Workspace } from '@/features/library/model'
+import type { AnimalId } from '@/features/covers/animals'
+import { NameDialog } from '@/components/name-dialog'
+import { WorkspaceCoverDialog } from './workspace-cover-dialog'
 
 type HeaderProps = { children: ReactNode } & (
   | { onStart: () => void; onSettings?: never; space?: never }
@@ -17,7 +20,33 @@ type HeaderProps = { children: ReactNode } & (
 )
 
 export function AppHeader({ children, onStart, onSettings, space }: HeaderProps) {
-  const { profile, ask } = useLibrary()
+  const { profile, spaces, lastSpaceId, remember, updateSpace, updateProfile } = useLibrary()
+  const [prompt, setPrompt] = useState<'profile' | 'workspace' | null>(null)
+  const [error, setError] = useState('')
+
+  function ask(kind: typeof prompt) {
+    setError('')
+    setPrompt(kind)
+  }
+
+  function createWorkspace(name: string, icon: AnimalId) {
+    const problem = nameProblem(name, spaces)
+    if (problem) return problem
+    const id = crypto.randomUUID()
+    updateSpace({
+      id, name, icon,
+      categories: [{ id: crypto.randomUUID(), name: 'Geral', notes: [] }],
+    })
+    remember(id)
+    ask(null)
+  }
+
+  function saveProfile(name: string) {
+    if (!name) return setError('Preencha o nome.')
+    updateProfile(name)
+    ask(null)
+  }
+
   const initials = profile.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
   const brand = <><span aria-hidden="true" />Diacho Calango</>
   return (
@@ -56,6 +85,14 @@ export function AppHeader({ children, onStart, onSettings, space }: HeaderProps)
           </Button>
         )}
       </div>
+      {prompt === 'workspace' && (
+        <WorkspaceCoverDialog spaces={spaces} onClose={() => ask(null)} onCreate={createWorkspace} />
+      )}
+      {prompt === 'profile' && (
+        <NameDialog heading="Perfil local" label="Seu nome" action="Salvar"
+          workspace={space?.id ?? lastSpaceId ?? 'personal'} initialValue={profile}
+          error={error} onClose={() => ask(null)} onConfirm={saveProfile} />
+      )}
     </header>
   )
 }

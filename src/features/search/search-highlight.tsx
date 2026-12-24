@@ -1,4 +1,4 @@
-import { matchRanges } from '@/lib/note-search'
+import { matchRanges } from './index-notes'
 
 export function Highlight({ text, term }: { text: string; term: string }) {
   const parts = []
