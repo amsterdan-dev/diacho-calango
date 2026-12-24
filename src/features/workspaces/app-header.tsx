@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useLibrary } from '@/features/library/library'
 import { NoteSearch } from '@/features/search/note-search'
+import { createSpace } from '@/features/library/changes'
 import { nameProblem, type Workspace } from '@/features/library/model'
 import type { AnimalId } from '@/features/covers/animals'
 import { NameDialog } from '@/components/name-dialog'
@@ -20,7 +21,7 @@ type HeaderProps = { children: ReactNode } & (
 )
 
 export function AppHeader({ children, onStart, onSettings, space }: HeaderProps) {
-  const { profile, spaces, lastSpaceId, remember, updateSpace, updateProfile } = useLibrary()
+  const { profile, spaces, lastSpaceId, remember, commit } = useLibrary()
   const [prompt, setPrompt] = useState<'profile' | 'workspace' | null>(null)
   const [error, setError] = useState('')
 
@@ -29,21 +30,23 @@ export function AppHeader({ children, onStart, onSettings, space }: HeaderProps)
     setPrompt(kind)
   }
 
-  function createWorkspace(name: string, icon: AnimalId) {
+  async function createWorkspace(name: string, icon: AnimalId) {
     const problem = nameProblem(name, spaces)
     if (problem) return problem
     const id = crypto.randomUUID()
-    updateSpace({
+    const result = await commit(createSpace({
       id, name, icon,
       categories: [{ id: crypto.randomUUID(), name: 'Geral', notes: [] }],
-    })
+    }))
+    if (result.status === 'conflict') return result.message
     remember(id)
     ask(null)
   }
 
-  function saveProfile(name: string) {
+  async function saveProfile(name: string) {
     if (!name) return setError('Preencha o nome.')
-    updateProfile(name)
+    const result = await commit(data => ({ ...data, profile: name }))
+    if (result.status === 'conflict') return setError(result.message)
     ask(null)
   }
 
@@ -89,7 +92,8 @@ export function AppHeader({ children, onStart, onSettings, space }: HeaderProps)
         <WorkspaceCoverDialog spaces={spaces} onClose={() => ask(null)} onCreate={createWorkspace} />
       )}
       {prompt === 'profile' && (
-        <NameDialog heading="Perfil local" label="Seu nome" action="Salvar"
+        <NameDialog returnFocus={() => document.querySelector<HTMLElement>('.profile-trigger')?.focus()}
+          heading="Perfil local" label="Seu nome" action="Salvar"
           workspace={space?.id ?? lastSpaceId ?? 'personal'} initialValue={profile}
           error={error} onClose={() => ask(null)} onConfirm={saveProfile} />
       )}

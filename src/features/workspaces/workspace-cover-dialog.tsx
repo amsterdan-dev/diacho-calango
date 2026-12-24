@@ -14,7 +14,7 @@ type Props = {
   spaces: Workspace[]
   onClose: () => void
 } & (
-  | { onCreate: (name: string, icon: AnimalId) => string | undefined; initialIcon?: never; onChoose?: never }
+  | { onCreate: (name: string, icon: AnimalId) => Promise<string | undefined>; initialIcon?: never; onChoose?: never }
   | { onCreate?: never; initialIcon: AnimalId; onChoose: (icon: AnimalId) => void }
 )
 
@@ -60,10 +60,10 @@ export function WorkspaceCoverDialog({ spaces, onClose, onCreate, initialIcon, o
           event.preventDefault()
           trigger.current?.focus({ preventScroll: true })
         }}>
-        <form ref={form} onSubmit={event => {
+        <form ref={form} onSubmit={async event => {
           event.preventDefault()
           if (onChoose) return onChoose(selected)
-          const problem = onCreate(input.current!.value.trim(), selected)
+          const problem = await onCreate(input.current!.value.trim(), selected)
           if (problem) {
             setError(problem)
             input.current?.focus()

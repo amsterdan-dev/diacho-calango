@@ -225,7 +225,7 @@ test('controles de formatação do shadcn preservam o texto e os atalhos', async
 
 const savedBody = (page: Page) => page.evaluate(() => {
   const library = JSON.parse(localStorage.getItem('calango:prototype:v1')!)
-  return library.spaces[0].categories[0].notes[0].body as string
+  return library?.spaces[0].categories[0].notes[0].body as string | undefined
 })
 
 test('arrastar um bloco preserva a nova ordem no Markdown e na reabertura', async ({ page }) => {
@@ -253,7 +253,7 @@ test('arrastar um bloco preserva a nova ordem no Markdown e na reabertura', asyn
   await page.mouse.up()
   await expect(blocks).toHaveText([second, third, first])
   await click(page, 'Salvar')
-  expect(await savedBody(page)).toBe([second, third, first].join('\n\n'))
+  await expect.poll(() => savedBody(page)).toBe([second, third, first].join('\n\n'))
   await page.reload()
   await expect(page.locator('.note p').first()).toHaveText([second, third, first].join(' '))
   await click(page, 'Viagem para Paraty')
@@ -289,7 +289,7 @@ test('comandos de bloco pelo teclado, tarefa e título em Markdown', async ({ pa
   await expect(task).toBeChecked()
   await page.keyboard.press('Control+s')
   await expect(page.getByRole('status')).toHaveText('Salvo')
-  expect(await savedBody(page)).toBe('## Mala\n\n- [x] Protetor solar')
+  await expect.poll(() => savedBody(page)).toBe('## Mala\n\n- [x] Protetor solar')
   await click(page, 'Fechar editor')
   await click(page, 'Checklist')
   await expect(task).toBeChecked()
@@ -330,7 +330,7 @@ test('um link aplicado à seleção acompanha o bloco ao mudar de posição', as
   await page.keyboard.press('ArrowDown')
   await expect(blocks.nth(1).locator('a')).toHaveText('Reservar')
   await click(page, 'Salvar')
-  expect((await savedBody(page)).split('\n\n')[1]).toMatch(/^\[Reservar\]\(https:\/\/example\.com\/\)/)
+  await expect.poll(async () => (await savedBody(page))?.split('\n\n')[1]).toMatch(/^\[Reservar\]\(https:\/\/example\.com\/\)/)
   await click(page, 'Fechar editor')
   await click(page, 'Viagem para Paraty')
   await expect(blocks.nth(1).locator('a')).toHaveAttribute('href', 'https://example.com/')

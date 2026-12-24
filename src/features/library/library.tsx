@@ -1,19 +1,20 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { examples } from './examples'
-import type { Workspace } from './model'
-import { readLibrary, writeLibrary, type Change, type Library } from './storage'
+import { Button } from '@/components/ui/button'
+import { openRepository } from './repository'
+import { readLibrary, type Library } from './storage'
 
 /** Destino transitório da busca. Só o caderno correspondente consome o pedido. */
 type NoteRequest = { spaceId: string; categoryId: string; noteId: string; term: string }
+type Repository = ReturnType<typeof openRepository>
 type LibraryContextValue = Library & {
   ready: boolean
   storageError: boolean
   lastSpaceId: string | null
-  remember: (id: string) => void
-  updateProfile: (name: string) => boolean
-  updateSpace: (space: Workspace) => boolean
-  deleteSpace: (id: string) => void
+  remember: (id: string | null) => void
+  commit: Repository['commit']
+  pendingNotes: Set<string>
   requestedNote: NoteRequest | null
   requestNote: (note: NoteRequest | null) => void
 }
@@ -37,61 +38,47 @@ export function StorageWarning({ children }: { children?: ReactNode }) {
   )
 }
 
-/** Compartilha os dados entre rotas. ready indica que a leitura terminou, inclusive se falhou.
- * A fila e a navegação existem só na aba. Apenas Library é serializada. */
+/** A leitura acontece no cliente. Só uma chave ausente autoriza os exemplos. */
 export function LibraryProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Library>(() => ({ spaces: examples(), profile: 'Marina Costa' }))
-  const [ready, setReady] = useState(false)
-  const [storageError, setStorageError] = useState(false)
-  const pending = useRef(new Map<string, Change>())
+  const repo = useRef<Repository | null>(null)
+  const [snapshot, setSnapshot] = useState<ReturnType<Repository['snapshot']>>()
+  const [unreadable, setUnreadable] = useState(false)
   const [lastSpaceId, remember] = useState<string | null>(null)
   const [requestedNote, requestNote] = useState<NoteRequest | null>(null)
 
-  useEffect(() => {
+  function load() {
     try {
       const saved = readLibrary()
-      if (saved) setData(saved)
-    } catch { setStorageError(true) }
-    setReady(true)
-  }, [])
+      repo.current = openRepository(saved ?? { spaces: examples(), profile: 'Marina Costa' }, !!saved)
+      setSnapshot(repo.current.snapshot())
+      setUnreadable(false)
+    } catch { setUnreadable(true) }
+  }
+  useEffect(load, [])
 
-  function persist(id: string, update: Change) {
-    // A última operação substitui a anterior da mesma chave, mesmo após falha.
-    // O retorno indica se a gravação chegou ao navegador ou ficou só em memória.
-    pending.current.set(id, update)
-    try {
-      const next = writeLibrary(data, pending.current.values())
-      pending.current.clear()
-      setData(next)
-      setStorageError(false)
-      return true
-    } catch {
-      setData(update)
-      setStorageError(true)
-      return false
-    }
+  const commit: LibraryContextValue['commit'] = async (apply, noteKey) => {
+    const current = repo.current
+    if (!current) return { status: 'conflict', message: 'Aguarde a leitura dos dados.' }
+    const result = await current.commit(apply, noteKey)
+    setSnapshot(current.snapshot())
+    return result
   }
 
-  function updateSpace(space: Workspace) {
-    return persist(space.id, current => ({
-      ...current, spaces: current.spaces.some(item => item.id === space.id)
-        ? current.spaces.map(item => item.id === space.id ? space : item)
-        : [...current.spaces, space],
-    }))
-  }
-
-  function deleteSpace(id: string) {
-    remember(null)
-    persist(id, current => ({ ...current, spaces: current.spaces.filter(space => space.id !== id) }))
-  }
-
-  function updateProfile(name: string) {
-    return persist('profile', current => ({ ...current, profile: name }))
-  }
-
+  if (unreadable) return (
+    <main className="mx-auto max-w-lg p-6">
+      <Alert variant="destructive">
+        <AlertDescription>
+          Não foi possível ler a biblioteca. Os dados originais foram preservados.
+          <Button onClick={load} variant="outline">Tentar novamente</Button>
+        </AlertDescription>
+      </Alert>
+    </main>
+  )
   return (
     <LibraryContext.Provider value={{
-      ...data, ready, storageError, lastSpaceId, remember, updateProfile, updateSpace, deleteSpace, requestedNote, requestNote,
+      spaces: snapshot?.data.spaces ?? [], profile: snapshot?.data.profile ?? '',
+      ready: !!snapshot, storageError: !!snapshot?.storageError, pendingNotes: snapshot?.pendingNotes ?? new Set(),
+      lastSpaceId, remember, commit, requestedNote, requestNote,
     }}>
       {children}
     </LibraryContext.Provider>

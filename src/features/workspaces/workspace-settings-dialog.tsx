@@ -11,6 +11,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { animals } from '@/features/covers/animals'
+import { configureSpace } from '@/features/library/changes'
 import { nameProblem, type Workspace } from '@/features/library/model'
 import { useLibrary } from '@/features/library/library'
 import { WorkspaceCover } from '@/features/covers/workspace-cover'
@@ -19,7 +20,7 @@ import { WorkspaceCoverDialog } from './workspace-cover-dialog'
 type Props = {
   space: Workspace
   onClose: () => void
-  onSave: (next: Workspace) => void
+  onSave: (next: Workspace) => Promise<string | undefined>
 }
 
 type Edit = { id?: string; name: string; error?: string }
@@ -53,7 +54,7 @@ function ConfirmDelete({ trigger, title, children, onConfirm }: {
 
 export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
   const router = useRouter()
-  const { spaces, deleteSpace } = useLibrary()
+  const { spaces, commit, remember } = useLibrary()
   const others = spaces.filter(item => item.id !== space.id)
   const [name, setName] = useState(space.name)
   const [icon, setIcon] = useState(space.icon)
@@ -88,7 +89,7 @@ export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
     setCategories(current => current.length > 1 ? current.filter(item => item.id !== id) : current)
   }
 
-  function save() {
+  async function save() {
     const problem = nameProblem(name.trim(), others)
     if (problem) {
       setError(problem)
@@ -96,7 +97,10 @@ export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
       return
     }
     const next = applyEdit()
-    if (next) onSave({ ...space, icon, name: name.trim(), categories: next })
+    if (next) {
+      const conflict = await onSave({ ...space, icon, name: name.trim(), categories: next })
+      if (conflict) setError(conflict)
+    }
   }
 
   const editor = edit && (
@@ -196,8 +200,10 @@ export function WorkspaceSettingsDialog({ space, onClose, onSave }: Props) {
           </form>
         </ScrollArea>
         <DialogFooter className="create-actions">
-          <ConfirmDelete title="Excluir workspace?" onConfirm={() => {
-            deleteSpace(space.id)
+          <ConfirmDelete title="Excluir workspace?" onConfirm={async () => {
+            const result = await commit(configureSpace(space))
+            if (result.status === 'conflict') return setError(result.message)
+            remember(null)
             void router.navigate({ to: '/', replace: true, viewTransition: false })
           }}
             trigger={<Button type="button" variant="ghost" className="delete-action"><Trash2 />Excluir workspace</Button>}>

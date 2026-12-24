@@ -188,3 +188,5 @@
   .editor-header { padding-block: 6px; }
   .editor-page { padding-top: 18px; }
 }
+.editor .markdown-fallback { min-height: 12rem; font: inherit; }
+.editor .editor-form > [role=alert] { max-height: 38dvh; overflow-y: auto; }

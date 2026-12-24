@@ -4,6 +4,7 @@ import { Field, FieldLabel, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 
 type Props = {
+  returnFocus: () => void
   heading: string
   label: string
   action: string
@@ -14,13 +15,14 @@ type Props = {
   onConfirm: (name: string) => void
 }
 
-export function NameDialog({ heading, label, action, workspace, initialValue = '', error, onClose, onConfirm }: Props) {
+export function NameDialog({ returnFocus, heading, label, action, workspace, initialValue = '', error, onClose, onConfirm }: Props) {
   function handleOpen(open: boolean) {
     if (!open) onClose()
   }
   return (
     <Dialog open onOpenChange={handleOpen}>
-      <DialogContent data-workspace={workspace} className="rounded-2xl border-0 sm:max-w-[400px]" aria-describedby={undefined}>
+      <DialogContent onCloseAutoFocus={event => { event.preventDefault(); returnFocus() }}
+        data-workspace={workspace} className="rounded-2xl border-0 sm:max-w-[400px]" aria-describedby={undefined}>
         <DialogTitle>{heading}</DialogTitle>
         <form onSubmit={event => {
           event.preventDefault()

@@ -7,6 +7,8 @@ import { Empty, EmptyTitle } from '@/components/ui/empty'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useNoteScroll } from './list/use-note-scroll'
+import { configureSpace, removeNote, reorderNotes, saveNote } from '@/features/library/changes'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { defaultCategory, nameProblem, type Workspace, type Note } from '@/features/library/model'
 import { StorageWarning, useLibrary } from '@/features/library/library'
 import { NameDialog } from '@/components/name-dialog'
@@ -49,12 +51,12 @@ function CategoryPage({ name, turning, children }: { name: string; turning: bool
 }
 
 function NotebookContent({ space }: { space: Workspace }) {
-  const { updateSpace, storageError, remember, requestedNote, requestNote } = useLibrary()
+  const { commit, storageError, remember, requestedNote, requestNote } = useLibrary()
   const [prompt, setPrompt] = useState<'category' | Note | null>(null)
   const [editor, setEditor] = useState<{ note: Note; term?: string; isNew?: boolean } | null>(null)
   const [settings, setSettings] = useState(false)
   const [overview, setOverview] = useState(false)
-  const { stage, index, target, phase, selectCategory, resetCategory } = useCategoryTurn()
+  const { stage, index, target, phase, selectCategory, selectId, resetCategory } = useCategoryTurn(space.categories)
   const [error, setError] = useState('')
   const trigger = useRef<HTMLElement | null>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -68,7 +70,7 @@ function NotebookContent({ space }: { space: Workspace }) {
     const note = space.categories[next]?.notes.find(item => item.id === requestedNote.noteId)
     requestNote(null)
     if (!note) return
-    resetCategory(next)
+    resetCategory(requestedNote.categoryId)
     setEditor({ note, term: requestedNote.term })
   }, [requestedNote, space, requestNote, resetCategory])
 
@@ -93,31 +95,27 @@ function NotebookContent({ space }: { space: Workspace }) {
     return () => window.removeEventListener('keydown', shortcut)
   }, [editor, prompt, settings, target, phase, space.categories.length])
 
-  function updateNotes(notes: Note[]) {
-    return updateSpace({ ...space, categories: space.categories.map(c => c.id === category.id ? { ...c, notes } : c) })
+  const [conflict, setConflict] = useState('')
+  async function changeList(change: Parameters<typeof commit>[0]) {
+    const result = await commit(change)
+    setConflict(result.status === 'conflict' ? result.message : '')
   }
 
-  function saveNote(note: Note) {
-    const position = category.notes.findIndex(item => item.id === note.id)
-    if (position === -1) return updateNotes([note, ...category.notes])
-    const notes = [...category.notes]
-    notes[position] = note
-    return updateNotes(notes)
-  }
-
-  function createCategory(name: string) {
+  async function createCategory(name: string) {
     const problem = nameProblem(name, space.categories)
     if (problem) return setError(problem)
     const id = crypto.randomUUID()
-    updateSpace({ ...space, categories: [...space.categories, { id, name, notes: [] }] })
-    selectCategory(space.categories.length)
+    const result = await commit(configureSpace(space, { ...space, categories: [...space.categories, { id, name, notes: [] }] }))
+    if (result.status === 'conflict') return setError(result.message)
+    selectId(id)
     setPrompt(null)
   }
 
-  function saveSettings(next: Workspace) {
-    const active = next.categories.findIndex(item => item.id === category.id)
-    resetCategory(active === -1 ? next.categories.indexOf(defaultCategory(next.categories)) : active)
-    updateSpace(next)
+  async function saveSettings(next: Workspace) {
+    const result = await commit(configureSpace(space, next))
+    if (result.status === 'conflict') return result.message
+    const active = next.categories.find(item => item.id === category.id) ?? defaultCategory(next.categories)
+    resetCategory(active.id)
     setSettings(false)
   }
 
@@ -137,6 +135,7 @@ function NotebookContent({ space }: { space: Workspace }) {
       <div className="notebook-content">
         <NoteTools closing={phase === 'closing'} name={space.name} onNew={() => openNote()}
           onOverview={category.notes.length && !phase ? () => setOverview(true) : undefined} />
+        {conflict && <Alert variant="destructive"><AlertDescription>{conflict}</AlertDescription></Alert>}
         {storageError && !editor && <StorageWarning />}
         <div className="note-stage" ref={stage} data-turn={phase} aria-busy={!!phase}>
           <CategoryPage key={category.id} name={category.name} turning={!!phase}>
@@ -147,13 +146,13 @@ function NotebookContent({ space }: { space: Workspace }) {
       </div>
       {overview && (
         <NoteOverview space={space} category={category} stage={stage} onClose={() => setOverview(false)}
-          activeId={editor?.note.id} sheet={sheet} onOpen={openNote} onReorder={updateNotes} />
+          activeId={editor?.note.id} sheet={sheet} onOpen={openNote} onReorder={order => changeList(reorderNotes(space.id, category, order))} />
       )}
       {settings && (
         <WorkspaceSettingsDialog space={space} onClose={() => setSettings(false)} onSave={saveSettings} />
       )}
       {editor && (
-        <NoteEditor key={editor.note.id} space={space} note={editor.note} term={editor.term} category={category.name} sheet={sheet}
+        <NoteEditor key={editor.note.id} isNew={!!editor.isNew} space={space} note={editor.note} term={editor.term} category={category.name} sheet={sheet}
           preview={overview ? note => <OverviewPreview note={note}
             position={category.notes.findIndex(item => item.id === note.id) + 1} /> : undefined}
           onBack={() => {
@@ -161,15 +160,18 @@ function NotebookContent({ space }: { space: Workspace }) {
             setEditor(null)
           }}
           restoreFocus={() => trigger.current?.focus({ preventScroll: true })}
-          onSave={saveNote} />
+          noteKey={JSON.stringify([space.id, category.id, editor.note.id])}
+          onSave={(before, after, key) => commit(saveNote(space.id, category.id, before, after), key)} />
       )}
       {prompt === 'category' ? (
-        <NameDialog heading="Nova categoria" label="Nome da categoria" action="Criar categoria"
+        <NameDialog returnFocus={() => document.querySelector<HTMLElement>('.category-nav .picker-index')?.focus()}
+          heading="Nova categoria" label="Nome da categoria" action="Criar categoria"
           workspace={space.id} error={error}
           onConfirm={createCategory} onClose={() => setPrompt(null)} />
       ) : prompt && (
-        <DeleteNoteDialog title={prompt.title} workspace={space.id} onClose={() => setPrompt(null)}
-          onDelete={() => updateNotes(category.notes.filter(note => note.id !== prompt.id))} />
+        <DeleteNoteDialog opener={stage.current?.querySelector<HTMLElement>(`[data-note-id="${CSS.escape(prompt.id)}"] .options`) ?? null}
+          title={prompt.title} workspace={space.id} onClose={() => setPrompt(null)}
+          onDelete={() => changeList(removeNote(space.id, category.id, prompt))} />
       )}
     </main>
   )

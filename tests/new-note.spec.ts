@@ -154,6 +154,7 @@ test('o título digitado durante a abertura é salvo e a folha volta à lista', 
   await page.keyboard.type('Lembrar de escrever')
   await page.clock.runFor(500)
   await page.keyboard.press('Escape')
+  await expect(editor(page)).toHaveAttribute('data-moving', 'close')
   await expect(editor(page).locator('.paper-coil')).toBeHidden()
   expect((await old.boundingBox())!.y).toBeCloseTo(origin, 0)
   await page.clock.runFor(160)
