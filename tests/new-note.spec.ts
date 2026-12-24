@@ -4,6 +4,19 @@ const editor = (page: Page) => page.getByRole('dialog')
 const create = (page: Page) => page.getByRole('button', { name: 'Nova nota', exact: true })
 const list = (page: Page) => page.locator('.notes-scroll [data-slot=scroll-area-viewport]')
 
+for (const [width, height] of [[768, 1024], [1024, 1366]]) {
+  test(`a folha respeita as margens no tablet de ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/workspaces/personal')
+    await create(page).click()
+    await expect(editor(page)).toBeVisible()
+    const paper = (await editor(page).boundingBox())!
+    expect(paper.width).toBeCloseTo(width - 36, 1)
+    expect(paper.height).toBeCloseTo(height * .92, 1)
+  })
+}
+
 async function emptyCategory(page: Page) {
   await page.addInitScript(() => {
     const categories = [{ id: 'general', name: 'Geral', notes: [] }]

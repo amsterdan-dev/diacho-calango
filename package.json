@@ -6,7 +6,10 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
+    "check": "npm run typecheck && node scripts/verificar.mjs && node scripts/inventario.mjs --check",
+    "inventario": "node scripts/inventario.mjs",
     "typecheck": "tsc --noEmit",
+    "test:build": "npm run build && PLAYWRIGHT_PREVIEW=1 playwright test",
     "paleta": "node scripts/paleta.mjs",
     "miniaturas": "node scripts/miniaturas.mjs",
     "test": "playwright test"

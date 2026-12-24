@@ -70,16 +70,21 @@ test('ao excluir no fim, a rolagem acompanha a nova altura sem saltar', async ({
   await prepare(page, 4)
   const view = viewport(page)
   const top = () => view.evaluate(el => el.scrollTop)
+  const gapToEnd = () => view.evaluate(el => el.scrollHeight - 2 * el.clientHeight - el.scrollTop)
   const start = await top()
   await confirm(page).click()
   await page.clock.runFor(448)
   expect(await top()).toBe(start)
   await page.clock.runFor(192)
+  // O relógio virtual para o Motion, mas o ResizeObserver continua nativo.
+  // Em cada amostra, espere a rolagem alcançar a altura do quadro atual.
+  await expect.poll(gapToEnd).toBe(0)
   const moving = await top()
-  await page.clock.runFor(400)
   expect(moving).toBeLessThan(start)
+  await page.clock.runFor(400)
+  await expect(leaving(page)).toHaveCount(0)
+  await expect.poll(gapToEnd).toBe(0)
   expect(moving).toBeGreaterThan(await top())
-  expect(await top()).toBe(await view.evaluate(el => el.scrollHeight - 2 * el.clientHeight))
   await expect(page.locator('.note .open-note').last()).toBeFocused()
 })
 
