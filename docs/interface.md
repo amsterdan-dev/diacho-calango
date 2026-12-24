@@ -132,6 +132,12 @@ Ao editar uma nota existente, a lista preserva a posição de leitura. Se a folh
 
 Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
 
+### Exclusão de uma nota
+
+Ao confirmar **Excluir**, o app remove a nota do armazenamento local. O [componente da lista](../src/components/note-row.tsx) mantém a folha na tela sem aceitar interações durante a saída. Ela enrola da direita até os furos em 400 ms e desaparece em 140 ms. As folhas seguintes sobem em 340 ms para ocupar a altura da nota e o intervalo entre as folhas. No fim da lista, a rolagem acompanha a nova altura.
+
+O foco passa para a nota seguinte ou, ao excluir a última da lista, para a anterior. Se a categoria ficar vazia, **Criar primeira nota** aparece assim que o rolo desaparece. Com movimento reduzido, a lista muda imediatamente. Os [testes de exclusão](../tests/delete-note.spec.ts) verificam também o cancelamento e a posição das folhas no computador e no celular.
+
 ## Exceção atual
 
 A [área de edição](editor.md) precisa converter Markdown em texto formatado editável e preservar a formatação ao salvar. O catálogo não oferece um editor visual de Markdown. O Plate cuida do texto editável, da seleção, do posicionamento da barra flutuante, da conversão de Markdown e da movimentação de blocos com React DnD. Os campos e comandos visíveis usam shadcn/ui.

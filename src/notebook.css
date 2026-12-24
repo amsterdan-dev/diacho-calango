@@ -94,6 +94,8 @@
   gap: clamp(22px, 3.8dvh, 38px);
   padding: 28px 0 clamp(52px, 10dvh, 140px);
 }
+/* A categoria vazia aparece quando a última folha termina de sair. */
+.notes:empty, .notes:not(:empty) + [data-slot=empty] { display: none; }
 
 /* A máscara recorta só o papel. Os furos mostram a cena mesmo por cima do modal. */
 .sheet {
@@ -144,6 +146,7 @@
 /* A margem perfurada é a âncora. Recortar a frente sem mudar a largura
    do texto mantém cada palavra no lugar até o verso passar por cima. */
 .note-stage[data-turn] [data-slot=empty] { opacity: calc(1 - var(--turn)); }
+.note[data-turn] { --turn: 0; --coil: 0; }
 .note-stage[data-turn] .note, .sheet[data-turn] {
   --diameter: calc(clamp(16px, 4.8cqw, 29px) * var(--coil));
   --wound: calc((100% - var(--binding) - var(--diameter)) * var(--turn));

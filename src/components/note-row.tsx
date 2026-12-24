@@ -1,10 +1,12 @@
-import type { Ref } from 'react'
+import { useEffect, useEffectEvent, useRef, type Ref } from 'react'
+import { animate, AnimatePresence, usePresence, useReducedMotion } from 'motion/react'
 import { Ellipsis, Pencil, SquarePen, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemHeader, ItemTitle } from '@/components/ui/item'
 import { dateLabel, notePreview, type Note } from '@/lib/notes'
+import { coilTiming, drawCoil } from '@/lib/paper-coil'
 
 type NoteListProps = {
   notes: Note[]
@@ -14,25 +16,76 @@ type NoteListProps = {
 }
 
 export function NoteList({ notes, active, onOpen, onDelete }: NoteListProps) {
-  if (!notes.length) {
-    return (
-      <Empty className="gap-4 py-24 md:py-24">
-        <EmptyDescription className="text-base">Esta categoria ainda está vazia.</EmptyDescription>
-        <Button onClick={() => onOpen()}><SquarePen />Criar primeira nota</Button>
-      </Empty>
-    )
-  }
   return (
-    <ItemGroup className="notes" aria-label="Notas">
-      {notes.map(note => (
-        <Item key={note.id} role="listitem" className="note sheet"
-          data-new={active?.isNew && active.id === note.id ? '' : undefined}
-          ref={active?.id === note.id ? active.ref : undefined} data-open={active?.id === note.id || undefined}>
-          <NoteSummary note={note} onOpen={() => onOpen(note)} onDelete={() => onDelete(note)} />
-          <span className="paper-coil" aria-hidden="true" />
-        </Item>
-      ))}
-    </ItemGroup>
+    <>
+      <ItemGroup className="notes" aria-label="Notas">
+        <AnimatePresence initial={false}>
+          {notes.map(note => (
+            <NoteRow key={note.id} note={note} active={active?.id === note.id ? active : undefined}
+              onOpen={onOpen} onDelete={onDelete} />
+          ))}
+        </AnimatePresence>
+      </ItemGroup>
+      {!notes.length && (
+        <Empty className="gap-4 py-24 md:py-24">
+          <EmptyDescription className="text-base">Esta categoria ainda está vazia.</EmptyDescription>
+          <Button onClick={() => onOpen()}><SquarePen />Criar primeira nota</Button>
+        </Empty>
+      )}
+    </>
+  )
+}
+
+function NoteRow({ note, active, onOpen, onDelete }: Omit<NoteListProps, 'notes'> & { note: Note }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [present, remove] = usePresence()
+  const reduced = useReducedMotion()
+  const finish = useEffectEvent(() => {
+    const paper = row.current
+    const neighbor = paper?.nextElementSibling ?? paper?.previousElementSibling
+    const target = neighbor?.querySelector<HTMLButtonElement>('.open-note')
+      ?? paper?.parentElement?.nextElementSibling?.querySelector('button')
+    remove?.()
+    // Não roube o foco se a pessoa já iniciou outra ação.
+    if (target) requestAnimationFrame(() => {
+      if (target.isConnected && document.activeElement === document.body) target.focus({ preventScroll: true })
+    })
+  })
+
+  // A exclusão já foi gravada. Só a folha inerte permanece durante a saída.
+  useEffect(() => {
+    if (present) return
+    const paper = row.current
+    if (!paper || reduced) return finish()
+    const list = paper.parentElement!
+    const only = list.childElementCount === 1
+    const wind = animate(0, 1, {
+      duration: coilTiming.wind, ease: coilTiming.ease, onUpdate: turn => drawCoil(paper, turn),
+    })
+    const fade = animate(1, 0, {
+      delay: coilTiming.wind, duration: .14, ease: 'easeIn',
+      onUpdate: opacity => { paper.style.opacity = String(opacity) },
+      onComplete: only ? finish : undefined,
+    })
+    if (only) return () => { wind.stop(); fade.stop() }
+
+    // A margem negativa recolhe também o intervalo entre as folhas, sem comprimir o texto.
+    const space = paper.getBoundingClientRect().height + parseFloat(getComputedStyle(list).rowGap)
+    const closeGap = animate(0, -space, {
+      delay: coilTiming.wind + coilTiming.pause, duration: .34, ease: [.28, .02, .22, 1],
+      onUpdate: margin => { paper.style.marginBottom = margin + 'px' },
+      onComplete: finish,
+    })
+    return () => { wind.stop(); fade.stop(); closeGap.stop() }
+  }, [present, reduced])
+
+  return (
+    <Item role="listitem" className="note sheet" ref={active?.ref ?? row} inert={!present}
+      data-turn={present ? undefined : 'deleting'} data-open={active ? '' : undefined}
+      data-new={active?.isNew ? '' : undefined}>
+      <NoteSummary note={note} onOpen={() => onOpen(note)} onDelete={() => onDelete(note)} />
+      <span className="paper-coil" aria-hidden="true" />
+    </Item>
   )
 }
 
