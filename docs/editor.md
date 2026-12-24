@@ -2,6 +2,8 @@
 
 [Voltar ao planejamento](../README.md) · [Integração com o GitHub](github.md)
 
+O [modal da nota](../src/features/notes/editor/note-editor.tsx) coordena a persistência local e a animação. O [editor de blocos](../src/features/editor/visual-editor.tsx) converte o corpo entre Plate e Markdown. Consulte os [limites de persistência, teclado e conversão](auditoria.md) e o [fluxo entre funcionalidades](arquitetura.md).
+
 ## Stack definida
 
 - **TanStack Start** cuida das rotas e das funções de servidor. A proposta é validar a sessão, as permissões e o caminho de cada nota no servidor antes de chamar o GitHub. [Funções de servidor do TanStack Start](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions).
@@ -14,7 +16,7 @@ O [Plate](https://platejs.org/docs) é o editor visual em React. Ao abrir uma no
 
 Para voltar à lista, use **Esc**, o **×** ou clique fora da folha. A edição é salva antes de a folha encolher. Se houver um erro de gravação, o editor fica aberto para que a pessoa decida como prosseguir.
 
-- **Abrir pela busca.** O editor mostra a primeira ocorrência e mantém os destaques até fechar a nota. O corpo usa [decorações do Plate](../src/components/editor/search-matches.ts) e o título recebe uma camada de cor atrás do campo. Os destaques ficam fora do Markdown. Ao abrir a mesma nota pela lista, o campo de título volta a receber foco normalmente.
+- **Abrir pela busca.** O editor mostra a primeira ocorrência e mantém os destaques até fechar a nota. O corpo usa [decorações do Plate](../src/features/editor/search-matches.ts) e o título recebe uma camada de cor atrás do campo. Os destaques ficam fora do Markdown. Ao abrir a mesma nota pela lista, o campo de título volta a receber foco normalmente.
 - **Criar blocos.** Pressione **Enter** para iniciar outro parágrafo. Digite `/` no início de um bloco de texto ou depois de um espaço para abrir o menu. Filtre pelo nome e use as setas e **Enter**, ou clique na opção. **Esc** cancela. Digite `//` para inserir uma barra literal onde o menu abriria. A busca do menu fica fora do Markdown.
 - **Escolher o tipo.** Há texto, três níveis de título, listas com marcadores, numeradas e de tarefas, citação, bloco de código, tabela e divisor. O menu atua sobre o bloco atual. Tabelas e divisores ocupam um bloco próprio.
 - **Formatar um trecho.** Ao selecionar texto, aparece uma [barra flutuante](https://platejs.org/docs/toolbar) com negrito, itálico, tachado, código em linha e link. Ao desfazer a seleção, a barra desaparece.

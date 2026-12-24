@@ -1,9 +1,9 @@
 ---
-name: Calango
+name: Diacho Calango
 description: Protótipo da lista de notas e do editor.
 colors:
   background: "#ffffff"
-  paper: "#f8f8fb"
+  paper: "#fffefb"
   foreground: "#202026"
   primary: "#6744d9"
   purple: "#5e3bc9"
@@ -18,29 +18,27 @@ colors:
   destructive: "#be3341"
 typography:
   title:
-    fontFamily: "Geist Variable, system-ui, sans-serif"
-    fontSize: "1.29rem"
-    fontWeight: 610
-    lineHeight: 1.34
-    letterSpacing: "-.028em"
+    fontFamily: "Instrument Serif, Georgia, serif"
+    fontSize: "clamp(1.5rem, 5.5cqw, 2.12rem)"
+    fontWeight: 400
+    lineHeight: 1.13
   body:
     fontFamily: "Geist Variable, system-ui, sans-serif"
     fontSize: "1rem"
-    lineHeight: 1.65
-    letterSpacing: "-.004em"
+    lineHeight: "clamp(24px, 4.6cqw, 29px)"
 rounded:
   md: "0.375rem"
-  workspace: "9px"
+  workspace: "999px"
 components:
   button-primary: { backgroundColor: "{colors.primary}", textColor: "{colors.background}", rounded: "{rounded.md}" }
   button-destructive: { backgroundColor: "{colors.destructive}", textColor: "{colors.background}", rounded: "{rounded.md}" }
   input: { rounded: "{rounded.md}", height: "2.25rem" }
-  workspace-active: { backgroundColor: "{colors.chosen}", textColor: "{colors.purple}", rounded: "{rounded.workspace}", padding: "8px 12px" }
+  workspace-active: { backgroundColor: "{colors.paper}", textColor: "{colors.foreground}", rounded: "{rounded.workspace}" }
   category-active: { textColor: "{colors.purple}" }
   note-title: { textColor: "{colors.foreground}", typography: "{typography.title}" }
 ---
 
-# Calango · Interface do protótipo
+# Diacho Calango · Interface do protótipo
 
 ## Overview
 
@@ -63,7 +61,7 @@ No workspace, a engrenagem preserva o degradê do botão de criação da home. O
 
 ## Colors
 
-**Fundos.** A [paleta das 30 capas](docs/paleta.png) usa tons pastéis inspirados nas próprias ilustrações. O azul das asas da arara, a menta das nadadeiras da tartaruga e a lavanda da cauda do beija-flor dão continuidade à paleta da referência. Os tons quentes vêm da plumagem, dos pelos e dos cascos. O [catálogo](src/lib/animals.json) concentra o valor hexadecimal em `color`. A home e o workspace aberto combinam esse valor com a mesma textura de luz difusa de `.home-sky`. Consulte o [guia de manutenção](docs/fauna.md#cor-de-cada-capa) para ajustar uma cor ou cadastrar um animal.
+**Fundos.** A [paleta das 30 capas](docs/paleta.png) usa tons pastéis inspirados nas próprias ilustrações. O azul das asas da arara, a menta das nadadeiras da tartaruga e a lavanda da cauda do beija-flor dão continuidade à paleta da referência. Os tons quentes vêm da plumagem, dos pelos e dos cascos. O [catálogo](src/features/covers/animals.json) concentra o valor hexadecimal em `color`. A home e o workspace aberto combinam esse valor com a mesma textura de luz difusa de `.home-sky`. Consulte o [guia de manutenção](docs/fauna.md#cor-de-cada-capa) para ajustar uma cor ou cadastrar um animal.
 
 **Controles.** O papel claro destaca o texto escuro. As cores de destaque abaixo identificam os três workspaces iniciais. Os novos usam o violeta nos controles. O vermelho identifica erros e a confirmação de exclusão.
 
@@ -75,20 +73,20 @@ No workspace, a engrenagem preserva o degradê do botão de criação da home. O
 
 ## Typography
 
-A fonte Geist diferencia os títulos pelo peso. O corpo da nota ocupa até 76ch. No celular, o título passa a 1,125rem e o corpo a 0,96875rem, com entrelinha de 1,6.
+Instrument Serif identifica o título da nota e do editor. Imbue aparece na navegação e nas datas. Geist é a fonte de leitura e dos controles de formulário. Na lista, o tamanho do título acompanha a largura do contêiner e a prévia alinha as linhas às pautas da [folha](src/styles/paper.css).
 
 ## Layout
 
-A lateral ocupa 20% da janela, entre 235 e 285px, com a conta no rodapé. A coluna de leitura centralizada ocupa 82% do painel, até 838px.
+A home ocupa uma janela por seção. O cabeçalho mantém marca, seletor central e conta. No workspace, o seletor percorre as categorias. A capa fica à esquerda e a [coluna de notas](src/features/notes/notebook.css) usa a metade direita. A largura padrão das folhas tem limite de 735 px.
 
-- Até 1060px, a coluna ocupa 87% e “Nova nota” vira um ícone.
-- Até 780px, a lateral abre pelo menu. A coluna ocupa 90%, até 620px, e a ação de criar nota fica no cabeçalho do celular.
+- Em janelas quadradas ou verticais, a capa sobe e a coluna ocupa toda a largura disponível.
+- O [editor](src/features/notes/editor/sheet-editor.css) usa até 860 × 880 px em paisagem ampla. Até 790 px de largura ou em retrato, usa 92% da altura dinâmica e 18 px de margem lateral. Até 600 px, as margens passam a 8 px nas laterais e 12 px em cima e embaixo. Em paisagem com até 520 px de altura, a folha usa 96% da altura dinâmica.
 
 ## Components
 
 **Use shadcn/ui em toda a interface.** Para manter a identidade do Calango, adapte as variantes, a composição e os estilos. Uma implementação própria ou de outra biblioteca só cabe quando o shadcn/ui não oferece o componente. O [mapa de componentes](docs/interface.md) registra as escolhas do protótipo.
 
-- **Navegação** — O workspace ativo recebe um fundo claro da sua cor. Na [troca de categoria](docs/interface.md#troca-de-categoria), as folhas enrolam da direita até os furos à esquerda. O nome e as notas mudam quando o papel fecha. As novas folhas desenrolam para a direita.
+- **Navegação** — A seção ativa usa a cor da capa e o seletor indica sua posição por um traço. Na [troca de categoria](docs/interface.md#troca-de-categoria), as folhas enrolam da direita até os furos à esquerda. O nome e as notas mudam quando o papel fecha. As novas folhas desenrolam para a direita.
 - **Notas** — Cada nota ocupa uma folha pautada. Durante a [rolagem vertical](docs/interface.md#rolagem-das-notas), a folha se curva como uma esteira no topo e no rodapé. No centro ela continua plana e nítida. A inércia permite que as folhas saiam de vista pelas duas pontas e voltem suavemente ao fim do gesto. Clicar na folha abre o editor. Ao [excluir uma nota](docs/interface.md#exclusão-de-uma-nota), a folha enrola até os furos e desaparece. As seguintes sobem suavemente para ocupar o espaço.
-- **Editor** — A nota nova desenrola da margem perfurada para a direita. Se a pessoa fechar a folha vazia, ela volta a enrolar e desaparece. Ao fechar a nota nova já salva, a lista desliza até o topo e abre espaço para a folha encolher até a primeira posição. O título e o corpo da nota ficam alinhados. O título usa 2rem no computador e 1,65rem no celular. O estado de salvamento fica ao lado de “Salvar”. A formatação aparece junto ao texto selecionado. O comando `/` abre o menu na posição do cursor.
+- **Editor** — A nota nova desenrola da margem perfurada para a direita. Se a pessoa fechar a folha vazia, ela volta a enrolar e desaparece. Ao fechar a nota nova já salva, a lista desliza até o topo e abre espaço para a folha encolher até a primeira posição. O título e o corpo da nota ficam alinhados. O título varia de 2,35 a 3,25rem e passa a 2rem até 600 px. O estado de salvamento fica ao lado de “Salvar”. A formatação aparece junto ao texto selecionado. O comando `/` abre o menu na posição do cursor.
 - **Blocos** — A alça de seis pontos fica na margem esquerda e aparece ao passar o ponteiro ou receber foco. Em telas de toque, a alça permanece visível. Durante o arraste, o bloco fica translúcido e uma linha na cor do workspace indica o destino.

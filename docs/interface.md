@@ -1,6 +1,6 @@
 # Interface com shadcn/ui
 
-[Planejamento](../README.md) · [Guia da versão inicial](../DESIGN.md)
+[Planejamento](../README.md) · [Guia visual](../DESIGN.md)
 
 **Use o shadcn/ui para todo componente de interface que exista no [catálogo oficial](https://ui.shadcn.com/docs/components).** Só crie uma implementação própria ou use outra biblioteca quando o shadcn/ui não tiver equivalente, inclusive por composição. Uma diferença de aparência se resolve com variantes e estilos.
 
@@ -43,15 +43,15 @@ Cada workspace tem uma folha de caderno ilustrada. Em Pessoal, o tom canela vem 
 
 O [catálogo da fauna](fauna.md) reúne seis aves, seis mamíferos, seis répteis, seis peixes e seis insetos. O identificador salvo no workspace mantém a capa ao recarregar, editar notas ou mudar de tela.
 
-A [paleta](paleta.png) vem do campo `color` de cada animal em [animals.json](../src/lib/animals.json). O Motion interpola apenas a cor de fundo da seção. Ao abrir o workspace, a interface usa a mesma cor sob os mesmos seis gradientes radiais de [`.home-sky`](../src/workspaces.css). A textura permanece fixa. As cores de destaque dos controles permanecem em [styles.css](../src/styles.css).
+A [paleta](paleta.png) vem do campo `color` de cada animal em [animals.json](../src/features/covers/animals.json). O Motion interpola apenas a cor de fundo da seção. Ao abrir o workspace, a interface usa a mesma cor sob os mesmos seis gradientes radiais de [`.home-sky`](../src/features/workspaces/workspaces.css). A textura permanece fixa. As cores de destaque dos controles permanecem em [styles.css](../src/styles.css).
 
-Os [desenhos dos animais](../public/animais) são arquivos WebP com fundo transparente. O [componente de capa](../src/components/workspace-cover.tsx) coloca cada desenho em uma folha horizontal de proporção 4:3 e preserva as proporções do animal. A folha usa a mesma classe `.sheet` das notas e do editor. A textura, as perfurações, a margem colorida e as pautas vêm do [CSS compartilhado](../src/notebook.css). Assim, o papel aparece entre os traços de lápis e aquarela.
+Os [desenhos dos animais](../public/animais) são arquivos WebP com fundo transparente. O [componente de capa](../src/features/covers/workspace-cover.tsx) coloca cada desenho em uma folha horizontal de proporção 4:3 e preserva as proporções do animal. A folha usa a mesma classe `.sheet` das notas e do editor. A textura, as perfurações, a margem colorida e as pautas vêm do [CSS compartilhado](../src/styles/paper.css). Assim, o papel aparece entre os traços de lápis e aquarela.
 
 ## Novo workspace
 
 [Ver no computador](novo-workspace.png) · [Ver no celular](novo-workspace-celular.png)
 
-Na home, o botão **Novo workspace** abre o [modal de criação](../src/components/workspace-cover-dialog.tsx). A grade mostra o animal na folha, o fundo, o nome e o código hexadecimal. A seleção inclui o animal e sua cor. O nome do workspace e a ação de criar continuam visíveis ao rolar as capas.
+Na home, o botão **Novo workspace** abre o [modal de criação](../src/features/workspaces/workspace-cover-dialog.tsx). A grade mostra o animal na folha, o fundo, o nome e o código hexadecimal. A seleção inclui o animal e sua cor. O nome do workspace e a ação de criar continuam visíveis ao rolar as capas.
 
 O app sugere um animal livre ou, quando todos já aparecem na biblioteca, um dos menos usados. Uma borda e uma marca de seleção indicam a escolha. Ao selecionar uma capa repetida, o rodapé informa onde ela aparece. Um erro no nome mantém a escolha para que a pessoa possa corrigir o campo e tentar de novo.
 
@@ -59,9 +59,11 @@ Clique, toque ou use as setas com a grade em foco. **Home** e **End** levam à p
 
 ## Configurações do workspace
 
+As capturas abaixo registram o modal. A barra ao fundo é anterior à busca no cabeçalho e à visão geral.
+
 [Ver no computador](configuracoes-workspace.png) · [Ver no celular](configuracoes-workspace-celular.png)
 
-No workspace aberto, a engrenagem ao lado do perfil abre as [configurações](../src/components/workspace-settings-dialog.tsx). **Trocar capa** abre a mesma galeria da criação, com o animal atual marcado. **Usar capa** atualiza a prévia. **Salvar** aplica o nome, a capa e as categorias ao workspace. Fechar o modal descarta as edições pendentes. O endereço permanece o mesmo.
+No workspace aberto, a engrenagem ao lado do perfil abre as [configurações](../src/features/workspaces/workspace-settings-dialog.tsx). **Trocar capa** abre a mesma galeria da criação, com o animal atual marcado. **Usar capa** atualiza a prévia. **Salvar** aplica o nome, a capa e as categorias ao workspace. Fechar o modal descarta as edições pendentes. O endereço permanece o mesmo.
 
 **Nova categoria** abre um campo na lista. O lápis edita o nome na própria linha. A tecla **Enter** ou a marca de confirmação aceita a edição. **Esc** cancela a edição da linha. Nomes repetidos, vazios, iniciados por ponto ou com barras são recusados.
 
@@ -91,14 +93,14 @@ Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o reto
 
 [Ver no computador](visao-geral.png) · [Ver no celular](visao-geral-celular.png)
 
-**Visão geral**, ao lado de **Nova nota**, distribui as folhas da categoria atual em [uma grade de tela inteira](../src/components/note-overview.tsx). Cada folha mostra posição, título e trecho do texto. A grade tem quatro colunas em telas largas, três até 1240 px e duas até 900 px. O cabeçalho mantém o workspace, a categoria e a quantidade de notas à vista.
+**Visão geral**, ao lado de **Nova nota**, distribui as folhas da categoria atual em [uma grade de tela inteira](../src/features/notes/overview/note-overview.tsx). Cada folha mostra posição, título e trecho do texto. A grade tem quatro colunas em telas largas, três até 1240 px e duas até 900 px. O cabeçalho mantém o workspace, a categoria e a quantidade de notas à vista.
 
 - Clique ou toque na folha para editar. Ao fechar o editor, você volta ao mesmo ponto da grade.
 - Arraste a folha até a posição desejada. Segure junto à borda superior ou inferior para percorrer outras linhas. No celular, um toque prolongado inicia o arraste e deslizar de imediato rola a grade.
 - Com a folha em foco, **Enter** abre o editor. Para mover a folha, pressione **Espaço**, escolha a posição com as setas e confirme com **Espaço**. **Esc** cancela o movimento.
 - Os números acompanham o arraste. Soltar grava a ordem no armazenamento local da categoria e atualiza a lista sem mudar a data das notas. Se a categoria estiver vazia, o botão da grade fica desativado.
 
-**X** ou **Esc** volta à lista. O [Motion](../src/hooks/use-overview-motion.ts) mede as posições nas duas vistas a cada troca. A sequência de saída começa pelas últimas folhas da nova ordem. Só as folhas visíveis em pelo menos uma das vistas participam da animação, que dura até 800 ms. Com movimento reduzido, a troca é imediata. Os [testes da grade](../tests/overview.spec.ts) cobrem a sequência, o teclado, o toque e a ordem após recarregar.
+**X** ou **Esc** volta à lista. O [Motion](../src/features/notes/overview/use-overview-motion.ts) mede as posições nas duas vistas a cada troca. A sequência de saída começa pelas últimas folhas da nova ordem. Só as folhas visíveis em pelo menos uma das vistas participam da animação, que dura até 800 ms. Com movimento reduzido, a troca é imediata. Os [testes da grade](../tests/overview.spec.ts) cobrem a sequência, o teclado, o toque e a ordem após recarregar.
 
 As capturas mostram uma categoria de teste no Chrome com as 45 notas de demonstração e mais cinco exemplos. Os workspaces iniciais continuam com cinco notas por categoria.
 
@@ -106,9 +108,9 @@ As capturas mostram uma categoria de teste no Chrome com as 45 notas de demonstr
 
 [Ver no computador](busca.png) · [Ver no celular](busca-celular.png)
 
-Clique ou toque em **Ctrl + K** no cabeçalho ou use **Ctrl + K** ou **⌘ + K** no teclado. No workspace, a [busca](../src/components/note-search.tsx) começa em **Neste workspace** e percorre todas as categorias. **No site todo** inclui os demais workspaces sem apagar o que foi digitado. Na home, a busca sempre abrange toda a biblioteca local.
+Clique ou toque em **Ctrl + K** no cabeçalho ou use **Ctrl + K** ou **⌘ + K** no teclado. No workspace, a [busca](../src/features/search/note-search.tsx) começa em **Neste workspace** e percorre todas as categorias. **No site todo** inclui os demais workspaces sem apagar o que foi digitado. Na home, a busca sempre abrange toda a biblioteca local.
 
-A [pesquisa](../src/lib/note-search.ts) considera o título e o texto das notas, sem distinguir maiúsculas e acentos. Cada nota aparece uma vez, com a categoria e um trecho que inclui a primeira ocorrência no texto. A cor e o animal identificam o workspace de cada grupo. As setas **↑** e **↓** percorrem a lista. **Esc** fecha a busca.
+A [pesquisa](../src/features/search/index-notes.ts) considera o título e o texto das notas, sem distinguir maiúsculas e acentos. Cada nota aparece uma vez, com a categoria e um trecho que inclui a primeira ocorrência no texto. A cor e o animal identificam o workspace de cada grupo. As setas **↑** e **↓** percorrem a lista. **Esc** fecha a busca.
 
 Clique, toque ou pressione **Enter** para abrir a nota na categoria e no workspace de origem. O editor destaca todas as ocorrências no título e no corpo. Ele posiciona a primeira no centro da área de leitura sempre que há espaço para rolar. A posição só muda automaticamente ao abrir. Ao fechar o editor, a folha volta a ter foco. Os [testes de busca](../tests/search.spec.ts) verificam também a gravação no workspace correto.
 
@@ -120,7 +122,7 @@ Veja o destaque [no computador](busca-no-editor.png) e [no celular](busca-no-edi
 
 Ao usar as setas, o teclado ou o índice, cada folha enrola da borda lisa, à direita, até a faixa perfurada, à esquerda. A direção do papel é a mesma ao avançar e ao voltar. Para dar a aparência de uma única folha, o diâmetro do rolo fechado é de 4,8% da largura do papel, entre 16 e 29 px. O nome da categoria e a lista mudam juntos quando o conteúdo está coberto. As novas notas desenrolam para a direita.
 
-O [controle de troca](../src/hooks/use-category-turn.ts) usa [Motion](https://motion.dev/docs/animate) para enrolar em 400 ms e desenrolar em 440 ms. Com as folhas fechadas, há uma pausa de 100 ms para acomodar as diferenças de altura e de posição das notas visíveis. O [CSS](../src/notebook.css) mantém o texto na largura original e recorta a parte já enrolada. O verso mostra a textura, as [pautas](../src/paper-coil-lines.svg) e a [espiral](../src/paper-coil.svg) do papel. O volume e a sombra seguem a ideia de [curvar a folha em torno de um cilindro](https://devblogs.microsoft.com/cppblog/project-austin-part-2-of-6-page-curling/).
+O [controle de troca](../src/features/notes/use-category-turn.ts) usa [Motion](https://motion.dev/docs/animate) para enrolar em 400 ms e desenrolar em 440 ms. Com as folhas fechadas, há uma pausa de 100 ms para acomodar as diferenças de altura e de posição das notas visíveis. O [CSS](../src/features/notes/notebook.css) mantém o texto na largura original e recorta a parte já enrolada. O verso mostra a textura, as [pautas](../src/features/notes/paper/paper-coil-lines.svg) e a [espiral](../src/features/notes/paper/paper-coil.svg) do papel. O volume e a sombra seguem a ideia de [curvar a folha em torno de um cilindro](https://devblogs.microsoft.com/cppblog/project-austin-part-2-of-6-page-curling/).
 
 Apenas uma lista fica montada. Ela não recebe cliques durante a troca. As setas continuam disponíveis para mudar de destino ou voltar no meio do movimento. A mensagem de categoria vazia entra ou sai em 140 ms. Com movimento reduzido a troca é imediata. Os [testes de categoria](../tests/category-turn.spec.ts) conferem o fechamento, a troca de conteúdo, a abertura, a inversão e os comandos rápidos.
 
@@ -128,13 +130,13 @@ Apenas uma lista fica montada. Ela não recebe cliques durante a troca. As setas
 
 As folhas acompanham uma esteira vertical. O papel se curva para trás no topo e no rodapé, com uma sombra na dobra. A área de leitura fica plana. O título do workspace, os controles e a ilustração permanecem parados.
 
-O [filtro SVG](../src/components/note-roll.tsx) atua na janela de rolagem do ScrollArea. A [projeção cilíndrica](../src/lib/paper-roll.ts) gera dois mapas de deslocamento a partir das dimensões visíveis. Vermelho e verde deslocam os pixels na horizontal e na vertical, e azul controla a sombra. Texto, pautas, furos e botões passam pela mesma curva. A mesma projeção localiza o botão sob o clique ou toque. O editor permanece fora do filtro.
+O [filtro SVG](../src/features/notes/list/note-roll.tsx) atua na janela de rolagem do ScrollArea. A [projeção cilíndrica](../src/features/notes/list/paper-roll.ts) gera dois mapas de deslocamento a partir das dimensões visíveis. Vermelho e verde deslocam os pixels na horizontal e na vertical, e azul controla a sombra. Texto, pautas, furos e botões passam pela mesma curva. A mesma projeção localiza o botão sob o clique ou toque. O editor permanece fora do filtro.
 
-Cada dobra ocupa até um quarto da altura da lista, com limite de 126 px. O [controle da lista](../src/hooks/use-note-scroll.ts) usa o [scroll do Motion](https://motion.dev/docs/scroll) para desenrolar as pontas nos últimos 46 px do percurso. A primeira e a última folha ficam inteiras. A edição e as mudanças de tamanho atualizam os limites. Quando a lista cabe na tela, o filtro é desligado.
+Cada dobra ocupa até um quarto da altura da lista, com limite de 126 px. O [controle da lista](../src/features/notes/list/use-note-scroll.ts) usa o [scroll do Motion](https://motion.dev/docs/scroll) para desenrolar as pontas nos últimos 46 px do percurso. A primeira e a última folha ficam inteiras. A edição e as mudanças de tamanho atualizam os limites. A lista vazia e uma única nota que cabe na tela dispensam o filtro. Com duas ou mais notas, o filtro pode continuar ativo mesmo quando a lista inteira está visível. O custo desse caso está registrado na [auditoria](auditoria.md#p3--custo-e-manutenção).
 
 No computador, cada passo da roda acrescenta 65% do deslocamento ao destino da lista. Uma mola amortecida do Motion conserva a velocidade entre passos e desacelera ao fim do impulso. O toque e os gestos finos do trackpad mantêm a inércia do navegador. Com foco na lista, **Home** e **End** levam à primeira e à última posição de leitura.
 
-O [controle de rolagem](../src/lib/note-scrolling.ts) reserva o equivalente à altura visível da coluna antes da primeira folha e depois da última. As notas podem sair completamente de vista num único gesto. A lista abre na primeira folha e as dobras da esteira acompanham os limites de leitura. A altura das margens é recalculada quando a coluna muda de tamanho.
+O [controle de rolagem](../src/features/notes/list/note-scrolling.ts) reserva o equivalente à altura visível da coluna antes da primeira folha e depois da última. As notas podem sair completamente de vista num único gesto. A lista abre na primeira folha e as dobras da esteira acompanham os limites de leitura. A altura das margens é recalculada quando a coluna muda de tamanho.
 
 Após 150 ms sem novos impulsos e com a lista desacelerando, a mola traz as folhas de volta à extremidade mais próxima. Enquanto o dedo ou a barra estiverem pressionados, o retorno espera. Um novo gesto interrompe o retorno. Parar entre as notas preserva a posição escolhida. A lista vazia e uma única nota que caiba na tela dispensam as margens. Com movimento reduzido, a rolagem é nativa, sem margens adicionais, mola ou curva.
 
@@ -142,19 +144,19 @@ Os [testes de rolagem](../tests/scroll.spec.ts) cobrem as dobras no computador e
 
 ### Folha de caderno
 
-Cada nota mostra título, data, menu de ações e até três linhas do texto. A prévia e o [editor visual](editor.md) usam o mesmo papel pautado, com a margem na cor do workspace. Uma [máscara SVG](../src/paper-edge.svg) deixa o fundo aparecer pelos furos na borda esquerda. A textura e as pautas ficam no [CSS](../src/notebook.css).
+Cada nota mostra título, data, menu de ações e até três linhas do texto. A prévia e o [editor visual](editor.md) usam o mesmo papel pautado, com a margem na cor do workspace. Uma [máscara SVG](../src/styles/paper-edge.svg) deixa o fundo aparecer pelos furos na borda esquerda. A textura e as pautas ficam no [CSS do papel](../src/styles/paper.css).
 
-Ao clicar na folha, o [Motion](../src/hooks/use-sheet-motion.ts) expande a área visível da nota até o tamanho do editor em 480 ms. O título acompanha a folha enquanto a prévia dá lugar aos blocos editáveis. A lista fica desfocada e mantém a rolagem. Ao fechar, o app mede a nota atualizada e faz o caminho inverso em 390 ms. Se a abertura ainda estiver em andamento, o retorno começa do ponto em que ela parou.
+Ao clicar na folha, o [Motion](../src/features/notes/editor/use-sheet-motion.ts) expande a área visível da nota até o tamanho do editor em 480 ms. O título acompanha a folha enquanto a prévia dá lugar aos blocos editáveis. A lista fica desfocada e mantém a rolagem. Ao fechar, o app mede a nota atualizada e faz o caminho inverso em 390 ms. Se a abertura ainda estiver em andamento, o retorno começa do ponto em que ela parou.
 
-**Nova nota** e **Criar primeira nota** mostram o papel enrolado junto aos furos. O rolo aparece em 100 ms e a folha abre para a direita em 440 ms. O título já recebe a digitação durante a abertura. Se a pessoa fechar a folha vazia, ela enrola em até 400 ms a partir da posição atual e desaparece em 100 ms. A lista permanece intacta. O editor e a troca de categoria compartilham o [movimento do papel](../src/lib/paper-coil.ts).
+**Nova nota** e **Criar primeira nota** mostram o papel enrolado junto aos furos. O rolo aparece em 100 ms e a folha abre para a direita em 440 ms. O título já recebe a digitação durante a abertura. Se a pessoa fechar a folha vazia, ela enrola em até 400 ms a partir da posição atual e desaparece em 100 ms. A lista permanece intacta. O editor e a troca de categoria compartilham o [movimento do papel](../src/features/notes/paper/paper-coil.ts).
 
-O salvamento manual e o automático mantêm as folhas no lugar enquanto o editor está aberto. Ao fechar com alterações, o app salva a nota. Se ela for nova, a [lista desliza até o início](../src/lib/note-scrolling.ts) e abre espaço na primeira posição enquanto o editor encolhe. A lista para um pouco antes de a folha se encaixar e receber o foco. O movimento dura de 460 a 760 ms conforme a distância. Se a categoria estava vazia, a folha vai direto para a primeira posição.
+O salvamento manual e o automático mantêm as folhas no lugar enquanto o editor está aberto. Ao fechar com alterações, o app salva a nota. Se ela for nova, a [lista desliza até o início](../src/features/notes/list/note-scrolling.ts) e abre espaço na primeira posição enquanto o editor encolhe. A lista para um pouco antes de a folha se encaixar e receber o foco. O movimento dura de 460 a 760 ms conforme a distância. Se a categoria estava vazia, a folha vai direto para a primeira posição.
 
 Ao editar uma nota existente, a lista preserva a posição de leitura. Se a folha de destino estiver fora da área visível, a transição dura 200 ms. Com movimento reduzido, a nova nota assume a primeira posição imediatamente. Os [testes de criação](../tests/new-note.spec.ts) cobrem a abertura, o retorno à lista e a interrupção por Esc.
 
 ### Exclusão de uma nota
 
-Ao confirmar **Excluir**, o app remove a nota do armazenamento local. O [componente da lista](../src/components/note-row.tsx) mantém a folha na tela sem aceitar interações durante a saída. Ela enrola da direita até os furos em 400 ms e desaparece em 140 ms. As folhas seguintes sobem em 340 ms para ocupar a altura da nota e o intervalo entre as folhas. No fim da lista, a rolagem acompanha a nova altura.
+Ao confirmar **Excluir**, o app remove a nota do armazenamento local. O [componente da lista](../src/features/notes/list/note-row.tsx) mantém a folha na tela sem aceitar interações durante a saída. Ela enrola da direita até os furos em 400 ms e desaparece em 140 ms. As folhas seguintes sobem em 340 ms para ocupar a altura da nota e o intervalo entre as folhas. No fim da lista, a rolagem acompanha a nova altura.
 
 O foco passa para a nota seguinte ou, ao excluir a última da lista, para a anterior. Se a categoria ficar vazia, **Criar primeira nota** aparece assim que o rolo desaparece. Com movimento reduzido, a lista muda imediatamente. Os [testes de exclusão](../tests/delete-note.spec.ts) verificam também o cancelamento e a posição das folhas no computador e no celular.
 

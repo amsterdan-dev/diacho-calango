@@ -2,6 +2,10 @@
 
 **Protótipo de interface.** A proposta é escrever e organizar notas em Markdown, com os arquivos e o histórico na conta GitHub de quem usa o app. Nesta etapa, a interface usa dados de demonstração e salva as alterações no navegador. Login, compartilhamento e gravação no GitHub ainda estão no planejamento.
 
+[Arquitetura por funcionalidade](docs/arquitetura.md) · [Auditoria e riscos](docs/auditoria.md) · [Inventário de imagens](docs/imagens.md) · [Catálogo de capas](docs/fauna.md)
+
+**Use dados de teste.** Duas abas editando o mesmo workspace podem sobrescrever alterações. Uma falha de leitura pode restaurar exemplos sobre dados locais. Texto sublinhado e conversão de links em blocos de código também podem causar perda de texto. Consulte os [quatro riscos de gravação](docs/auditoria.md#p1--risco-de-perda-de-conteúdo).
+
 ## Testar localmente
 
 Use Node.js 24 ou superior e npm. Na pasta do projeto, execute `npm ci` e depois `npm run dev -- --host 127.0.0.1 --port 5173`. Abra [o protótipo local](http://127.0.0.1:5173/).
@@ -16,13 +20,13 @@ Para testar o editor, abra **Pessoal → Geral → Viagem para Paraty**. A vers�
 
 Para experimentar os dados iniciais sem mudar suas anotações, abra o link em uma janela anônima. O protótipo usa a chave `calango:prototype:v1` no armazenamento local da origem atual.
 
-Para validar o projeto, use `npm run typecheck`, `npm run build` e `npm test`. Os testes de interface usam Playwright com Google Chrome instalado.
+Para conferir os tipos, as dependências entre funcionalidades, os caminhos da documentação e o inventário, rode `npm run check`. Com Google Chrome instalado, use `npm test` em desenvolvimento ou `npm run test:build` para compilar e testar a versão de produção. O [guia de manutenção](docs/arquitetura.md#validação) detalha os ambientes.
 
 ## Regra de interface
 
 **Toda a interface deve usar componentes do shadcn/ui sempre que houver um equivalente no catálogo oficial.** Isso vale para telas novas, alterações e refatorações. Antes de criar um componente próprio, verifique se a necessidade pode ser resolvida combinando ou estilizando componentes do shadcn/ui. Só use uma implementação diferente quando o recurso não existir no catálogo.
 
-Consulte o [guia atual da interface e dos componentes](docs/interface.md) e o [guia visual da versão inicial](DESIGN.md).
+Consulte o [guia atual da interface e dos componentes](docs/interface.md) e o [guia visual](DESIGN.md).
 
 ## O que já definimos
 
@@ -83,7 +87,7 @@ Nos dois caminhos, mostrar o proprietário, o nome e a visibilidade real do repo
 
 Na home, clique em **Novo workspace**, digite o nome e escolha uma das [30 capas da fauna brasileira](docs/fauna.md). O [modal de criação](docs/interface.md#novo-workspace) sugere um animal livre. Você pode manter a sugestão ou escolher outra capa, inclusive uma já usada. A cor acompanha o animal.
 
-A [paleta das capas](docs/paleta.png) mostra o fundo de cada animal. Para ajustar um tom na home e no workspace aberto, altere o campo `color` em [animals.json](src/lib/animals.json). A [documentação da paleta](docs/fauna.md#cor-de-cada-capa) explica como atualizar a prévia.
+A [paleta das capas](docs/paleta.png) mostra o fundo de cada animal. Para ajustar um tom na home e no workspace aberto, altere o campo `color` em [animals.json](src/features/covers/animals.json). A [documentação da paleta](docs/fauna.md#cor-de-cada-capa) explica como atualizar a prévia.
 
 A página inicial (`/`) abre com o calango desenhado a lápis de cor sobre uma pedra alaranjada. Abaixo da abertura, cada workspace ocupa uma tela, com uma ilustração, uma cor e os totais de categorias e notas. A rolagem, o gesto vertical no celular, o índice e as setas percorrem as seções. Para entrar, clique no nome à direita. Criar um workspace posiciona a lista na nova seção para que a pessoa confirme a entrada pelo nome.
 
@@ -91,7 +95,7 @@ Cada workspace tem seu próprio endereço (`/workspaces/$workspaceId`). O app ab
 
 A engrenagem abre as [configurações do workspace](docs/interface.md#configurações-do-workspace). Ali você pode mudar o nome e a capa, criar, renomear e excluir categorias ou excluir o workspace local. **Excluir uma categoria apaga todas as notas dela.** A exclusão do workspace apaga todas as suas categorias e notas após confirmação.
 
-Para trocar de espaço, clique na marca **Diacho Calango** no cabeçalho ou volte pelo navegador. A lista retorna ao workspace de origem. Se houver alterações pendentes, o editor tenta salvá-las ali antes de sair. Se a gravação falhar, o rascunho continua aberto. Essa separação reduz o risco de escrever no repositório errado. As permissões reais dependerão da integração com o GitHub.
+Para trocar de espaço, use **Workspaces**, a marca **Diacho Calango** ou o histórico do navegador. A busca global também permite abrir diretamente uma nota de outro workspace. A lista retorna ao workspace de origem. Se houver alterações pendentes, o editor tenta salvá-las ali antes de sair. Se a gravação falhar, o rascunho continua aberto. Essa separação reduz o risco de escrever no repositório errado. As permissões reais dependerão da integração com o GitHub.
 
 ### Escrita
 
