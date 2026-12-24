@@ -2,7 +2,7 @@
 
 [Voltar ao planejamento](../README.md) · [Integração com o GitHub](github.md)
 
-O [modal da nota](../src/features/notes/editor/note-editor.tsx) coordena a persistência local e a animação. O [editor de blocos](../src/features/editor/visual-editor.tsx) converte o corpo entre Plate e Markdown. Consulte os [limites de persistência, teclado e conversão](auditoria.md) e o [fluxo entre funcionalidades](arquitetura.md).
+O [modal da nota](../src/features/notes/editor/note-editor.tsx) coordena a persistência local e a animação. O [editor de blocos](../src/features/editor/visual-editor.tsx) converte o corpo entre Plate e Markdown. Consulte os [testes de persistência, teclado e conversão](correcoes.md) e o [fluxo entre funcionalidades](arquitetura.md).
 
 ## Stack definida
 
@@ -16,7 +16,7 @@ O [Plate](https://platejs.org/docs) é o editor visual em React. Ao abrir uma no
 
 Para voltar à lista, use **Esc**, o **×** ou clique fora da folha. A edição é salva antes de a folha encolher. Se houver um erro de gravação, o editor fica aberto para que a pessoa decida como prosseguir.
 
-- **Abrir pela busca.** O editor mostra a primeira ocorrência e mantém os destaques até fechar a nota. O corpo usa [decorações do Plate](../src/features/editor/search-matches.ts) e o título recebe uma camada de cor atrás do campo. Os destaques ficam fora do Markdown. Ao abrir a mesma nota pela lista, o campo de título volta a receber foco normalmente.
+- **Abrir pela busca.** O editor mostra a primeira ocorrência e mantém os destaques até fechar a nota. O corpo usa [decorações do Plate](../src/features/editor/search-matches.ts) para até 128 ocorrências. Acima desse limite, uma decoração orienta a rolagem e a API CSS Custom Highlight colore todas as ocorrências. Em navegadores sem suporte a essa API, o corpo exibe os primeiros 128 realces. O título recebe uma camada de cor atrás do campo. Os destaques ficam fora do Markdown. Ao abrir a mesma nota pela lista, o campo de título volta a receber foco normalmente.
 - **Criar blocos.** Pressione **Enter** para iniciar outro parágrafo. Digite `/` no início de um bloco de texto ou depois de um espaço para abrir o menu. Filtre pelo nome e use as setas e **Enter**, ou clique na opção. **Esc** cancela. Digite `//` para inserir uma barra literal onde o menu abriria. A busca do menu fica fora do Markdown.
 - **Escolher o tipo.** Há texto, três níveis de título, listas com marcadores, numeradas e de tarefas, citação, bloco de código, tabela e divisor. O menu atua sobre o bloco atual. Tabelas e divisores ocupam um bloco próprio.
 - **Formatar um trecho.** Ao selecionar texto, aparece uma [barra flutuante](https://platejs.org/docs/toolbar) com negrito, itálico, tachado, código em linha e link. Ao desfazer a seleção, a barra desaparece.
@@ -26,6 +26,22 @@ Para voltar à lista, use **Esc**, o **×** ou clique fora da folha. A edição 
 O [plugin de Markdown](https://platejs.org/docs/markdown) converte o texto da nota em blocos e serializa o conteúdo editado com suporte a GitHub Flavored Markdown. Por exemplo, ao aplicar negrito em “elétrons”, o corpo da nota recebe `**elétrons**`. A ordem dos blocos é a ordem no arquivo. As alças e os identificadores internos do editor ficam fora dele.
 
 Os [testes de interface](../tests/notas.spec.ts) verificam a edição, o arraste, a formatação, o histórico, o salvamento e a reabertura. A abertura direta de uma nota por URL ainda depende da implementação das rotas de notas.
+
+## Contrato do Markdown
+
+A [conversão](../src/features/editor/markdown.ts) é local e usa GitHub Flavored Markdown. Os [testes de ida e volta](../tests/markdown.spec.ts) comparam texto e estrutura depois de salvar e reabrir. Não há garantia de equivalência para todo arquivo externo ou para extensões MDX.
+
+- Colar texto simples mantém a escrita literal. A importação Markdown usa o tipo `text/markdown`. Para conteúdo rico, o Plate interpreta as marcas disponíveis. Sublinhado não é uma marca do editor. Converter um parágrafo em código mantém os rótulos dos links como texto e desfazer restaura os links.
+- Links têm destino explícito para evitar que um sufixo passe a fazer parte da URL. A leitura descarta links sintetizados pelo GFM ao interpretar texto escapado. Ao atualizar Plate ou remark, confira essa distinção e os casos com e-mail e www.
+- O editor lê código sem a transformação de MDX. Em células, uma quebra HTML vira uma quebra visível. O caso ambíguo de código em linha com barra invertida antes de uma barra vertical usa `<code>` e entidades numéricas. Assim, o separador de colunas continua inequívoco.
+- Parágrafos vazios internos são preservados. O último parágrafo vazio funciona como área de continuação e é recriado depois de tabelas e divisores. Quebras consecutivas no fim de um parágrafo usam entidades `&#xA;` para evitar que o Markdown reconstrua uma barra literal. O teste é local. A exibição de espaços e quebras no GitHub ainda depende da integração.
+- **Tab** e **Shift+Tab** percorrem as células de uma tabela. Em parágrafos simples, essas teclas devolvem o controle à navegação do diálogo. O [tratamento de teclado](../src/features/editor/keyboard.ts) também corrige a profundidade de tarefas movidas para antes do pai.
+
+## Carregamento e recuperação
+
+O Plate só é solicitado ao abrir uma nota. Durante o carregamento, **Enter** no título leva ao campo Markdown. A digitação permanece nele até a pessoa escolher **Continuar no editor visual**. Se o módulo falhar, a folha oferece **Tentar novamente** e mantém o texto acessível. Os [testes de recuperação](../tests/editor-recovery.spec.ts) simulam atraso e interrupção do download.
+
+Se a serialização falhar, o Plate mantém a edição e o salvamento fica suspenso. Desfaça a alteração incompatível ou copie o texto antes de descartar. Em conflito entre abas, copie o rascunho e confira a outra versão ao recarregar. A cópia de recuperação de um erro de conversão contém o texto visível e pode perder a formatação.
 
 ## Como salvar
 

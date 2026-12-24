@@ -2,11 +2,11 @@
 
 Base de comparação `ff32a1b`, protótipo local em 24/12/2026. Escopo de interface e dados locais, organização por funcionalidade, contratos, testes, documentação e peso da entrega. Login, servidor de notas e escrita no GitHub ainda não existem. Não houve acesso a dados pessoais nem alteração de repositórios remotos.
 
-**Risco principal** — Até tratar P1, usar dados de demonstração e editar um workspace em uma aba por vez. Ao aparecer um aviso de armazenamento, preservar o texto fora do app antes de fechar. A organização por funcionalidade preservou o formato local v1. Os riscos de escrita listados abaixo continuam abertos.
+**Registro histórico.** O relatório abaixo descreve o estado anterior às correções, registrado no commit `1a29e2a`. Os trechos, medições e recomendações foram mantidos para comparação. Consulte o [acompanhamento dos 34 itens](correcoes.md) para o comportamento atual, os testes e as limitações.
 
 ## Leitura rápida
 
-| Prioridade | Itens em aberto | Próximo passo |
+| Prioridade | Itens na auditoria original | Próximo passo sugerido na época |
 | --- | --- | --- |
 | P1 · perda de conteúdo | 4 riscos reproduzidos no Chrome | Tratar concorrência, leitura indisponível, falhas de serialização e conversão de links antes de guardar dados reais. |
 | P2 · integridade e uso | 23 registros de dados, edição, busca e acessibilidade | Cobrir persistência e reabertura, depois revisar foco, interação e telas pequenas. |

@@ -2,9 +2,9 @@
 
 **Protótipo de interface.** A proposta é escrever e organizar notas em Markdown, com os arquivos e o histórico na conta GitHub de quem usa o app. Nesta etapa, a interface usa dados de demonstração e salva as alterações no navegador. Login, compartilhamento e gravação no GitHub ainda estão no planejamento.
 
-[Arquitetura por funcionalidade](docs/arquitetura.md) · [Auditoria e riscos](docs/auditoria.md) · [Inventário de imagens](docs/imagens.md) · [Catálogo de capas](docs/fauna.md)
+[Arquitetura por funcionalidade](docs/arquitetura.md) · [Auditoria original](docs/auditoria.md) · [Correções e testes](docs/correcoes.md) · [Inventário de imagens](docs/imagens.md) · [Catálogo de capas](docs/fauna.md)
 
-**Use dados de teste.** Duas abas editando o mesmo workspace podem sobrescrever alterações. Uma falha de leitura pode restaurar exemplos sobre dados locais. Texto sublinhado e conversão de links em blocos de código também podem causar perda de texto. Consulte os [quatro riscos de gravação](docs/auditoria.md#p1--risco-de-perda-de-conteúdo).
+**Use dados de teste.** Os dados ficam no navegador, sem cópia remota. Para gravar, use localhost ou HTTPS em um navegador com Web Locks. Se outra aba alterar a mesma nota, copie o rascunho antes de recarregar. Se aparecer um aviso de armazenamento, mantenha a aba aberta até confirmar a gravação.
 
 ## Testar localmente
 

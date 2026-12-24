@@ -49,10 +49,12 @@ A chave `calango:prototype:v1` identifica um documento JSON por origem do navega
 
 - O ID identifica a entidade ao renomear e reordenar. A ordem dos arrays define a exibição. Cada nota pertence a uma categoria, sem subpastas. Um workspace nasce com Geral. A última categoria fica protegida. Excluir uma categoria e salvar as configurações remove todas as suas notas. A biblioteca pode ficar sem workspaces.
 - O título fica separado do corpo Markdown. `updated` representa milissegundos desde a época Unix. A conversão em caminho de arquivo ainda é uma decisão de produto. O campo `icon` referencia o catálogo, que fornece a cor. As chaves antigas home, work e school são reconhecidas por restoreAnimals.
-- O provider inicia com exemplos e lê a chave em um efeito no cliente. `ready` indica que a tentativa terminou. `storageError` sinaliza erro na leitura ou escrita. A forma acima é um contrato esperado. A versão atual confia em JSON.parse e tem [limites de recuperação documentados](auditoria.md#p1--risco-de-perda-de-conteúdo).
-- O editor mantém título e corpo em memória. Salvar, o atalho, a tentativa de saída e o ciclo de 30 s passam pela mesma função. Uma nota nova salva vai para a primeira posição. Editar uma nota existente preserva sua posição. A grade reordena o mesmo array.
-- Cada operação altera o perfil ou um workspace inteiro. O provider guarda a última operação pendente por chave, relê os dados antes da escrita e limpa a fila quando setItem termina. Na falha, aplica a mudança na memória da aba e exibe um aviso. Essa fila se perde ao recarregar. O modelo ainda admite sobrescrita concorrente no mesmo workspace.
-- Antes de trocar o formato, definir uma migração versionada com exemplos legados, validar o documento de entrada e preservar o original em caso de erro. Ao integrar o GitHub, separar os comandos por entidade e revisão. A interface atual recebe um resultado síncrono de gravação e precisará representar espera, falha e conflito.
+- Na renderização inicial, o provider ainda não monta os dados das seções. A [leitura](../src/features/library/storage.ts) valida o perfil, a estrutura, os IDs únicos dentro de cada pai, as datas e a presença de categorias. Uma versão explícita precisa ser 1. A chave legada sem o campo version continua válida. Uma chave ausente inicializa os exemplos. Um erro de leitura interrompe a abertura e permite tentar de novo sem gravar. Uma biblioteca com zero workspaces permanece vazia.
+- O [rascunho](../src/features/notes/editor/use-draft.ts) separa o texto bruto da cópia destinada ao armazenamento. Botão, atalho, saída e ciclo de 30 s compartilham a operação em curso. O contador de edição impede que a conclusão de uma gravação feche a folha se a pessoa já digitou algo novo. Uma nova nota salva vai ao início da lista. Editar preserva a posição.
+- O [repositório local](../src/features/library/repository.ts) mantém uma fila em memória por aba. A [operação](../src/features/library/changes.ts) recebe os IDs e a versão que originou a edição. O bloqueio exclusivo da Web Locks API, nomeado com a chave da biblioteca, cobre a releitura, a aplicação dessas operações à base mais recente e a escrita. É necessário um contexto seguro, como localhost ou HTTPS. Sem esse recurso o app interrompe a gravação.
+- Na edição e na exclusão, a revisão da nota é o par título e corpo. Os horários das notas de exemplo variam entre abas. A reordenação compara a sequência de IDs e reaproveita o conteúdo atual. As configurações preservam alterações recentes nas notas retidas e recusam exclusões de categorias que tenham mudado. Os nomes passam por nova validação sob o bloqueio.
+- O resultado assíncrono pode ser `saved`, `pending` ou `conflict`. Uma gravação bem-sucedida atualiza a cópia desta aba. A releitura ocorre a cada operação, sem sincronização em tempo real. Em falha de armazenamento, a fila conserva a sequência para a próxima tentativa. O perfil pode ter uma operação pendente sem tornar uma nota intocada suja. Recarregar descarta essa fila. Num conflito, a nova operação fica fora da fila e a pessoa pode copiar o rascunho antes de abrir a versão persistida.
+- Uma mudança futura de formato precisa de migração versionada com exemplos legados. Na integração com o GitHub, a referência de versão será o SHA do arquivo. Veja os [testes de concorrência e recuperação](../tests/concurrency.spec.ts) e os [contratos das operações](../tests/changes.spec.ts).
 
 ## Navegação e animações
 
@@ -60,7 +62,7 @@ A home e o caderno compartilham o cabeçalho e a capa. O último workspace visit
 
 | Operação | Contrato entre componentes | Verificação |
 | --- | --- | --- |
-| Trocar categoria | [useCategoryTurn](../src/features/notes/use-category-turn.ts) separa índice exibido e destino. A troca ocorre com os rolos fechados. | [Interrupções e movimento reduzido](../tests/category-turn.spec.ts) |
+| Trocar categoria | [useCategoryTurn](../src/features/notes/use-category-turn.ts) guarda os IDs exibido e de destino. Recalcula índices e volta a Geral ou à primeira disponível se a categoria sumir. | [Interrupções e movimento reduzido](../tests/category-turn.spec.ts) |
 | Rolar e excluir | [list](../src/features/notes/list) coordena a margem elástica, o filtro e a saída de folhas já removidas dos dados. O ResizeObserver acompanha mudanças de altura. | [Rolagem](../tests/scroll.spec.ts) e [exclusão](../tests/delete-note.spec.ts) |
 | Abrir e fechar | [useSheetMotion](../src/features/notes/editor/use-sheet-motion.ts) mede a folha de origem. A lista ou a grade mantém o destino disponível durante o retorno. | [Notas existentes](../tests/notas.spec.ts) e [novas](../tests/new-note.spec.ts) |
 | Reordenar | [overview](../src/features/notes/overview) associa as duas vistas por data-note-id e recalcula a geometria ao fechar. | [Grade, arraste e teclado](../tests/overview.spec.ts) |
@@ -70,10 +72,10 @@ A home e o caderno compartilham o cabeçalho e a capa. O último workspace visit
 
 Consulte o [inventário de arquivos e dimensões](imagens.md) e o [catálogo por espécie](fauna.md). Para adicionar capas, preserve os IDs em uso, registre os metadados no JSON, mantenha a distribuição e atualize a tabela visual. A composição do papel é compartilhada, assim o desenho permanece transparente.
 
-1. Grave o original em `public/animais/<id>.webp`. Rode `npm run miniaturas` para gerar a versão proporcional de até 384 × 288 em `public/animais/miniaturas/`. O [gerador](../scripts/miniaturas.mjs) usa Chrome local, escala limitada a 1 e WebP com qualidade 0,9.
+1. Grave o original em `public/animais/<id>.webp`. Rode `npm run miniaturas` para gerar versões de até 384 × 288 em `public/animais/miniaturas/` e 896 × 672 em `public/animais/medias/`. O [gerador](../scripts/miniaturas.mjs) também reduz o calango de abertura para 640 × 960. Usa Chrome local e WebP com qualidade 0,9, sem ampliar nem reamostrar outra versão reduzida. A opção `-- --medias` preserva as miniaturas existentes.
 2. Para mudar apenas a cor, edite o catálogo. Com o Vite em 127.0.0.1 na porta 5173, rode `npm run paleta`. Confira a legenda, o contraste e a seleção no celular. Guarde as capturas de documentação em `docs/`. Para refazê-las, abra um contexto do Chrome sem dados anteriores, escolha a cena correspondente e capture o estado estável em desktop e celular. Só a paleta é recomposta pelo script.
 3. A abertura, a marca PNG e o favicon com três dimensões embutidas ficam na raiz de `public/`. Os quatro SVGs de papel são fontes importadas pelo CSS. O filtro de rolagem monta mapas em memória. Experimentos anteriores estão em [docs/referencias](referencias). A pasta local `.impeccable/review` fica fora do Git e do build.
-4. Rode `npm run inventario` após incluir ou trocar arquivos. O script lê dimensões e bytes. A suíte do catálogo testa a decodificação e a escala dos WebPs no navegador. A conferência visual da espécie, das transparências e da legibilidade continua manual.
+4. Rode `npm run inventario` após incluir ou trocar arquivos. O script gera as tabelas e [as larguras para srcSet](../src/features/covers/sizes.json), em ordem crescente por espécie. A suíte do catálogo testa a decodificação e a escala das três versões. A conferência visual da espécie, das transparências e da legibilidade continua manual.
 
 ## Validação
 
@@ -82,6 +84,7 @@ Use Node.js 24 ou superior, npm e Google Chrome. Instale com `npm ci` na raiz. O
 | Comando | Escopo |
 | --- | --- |
 | `npm run check` | TypeScript estrito, fronteiras dos módulos, caminhos relativos em Markdown e imagens HTML, inventário atualizado. Não verifica URLs externas nem âncoras internas. |
+| `npm run medir` | Após o build, mede o custo da prévia, os recursos da home e o primeiro acesso ao editor no Chrome com rede limitada. Veja as [medições locais](correcoes.md#como-repetir). |
 | `npm test` | Playwright com servidor próprio de desenvolvimento em 127.0.0.1 na porta 5187. |
 | `npm run test:build -- --workers=2` | Compila e executa a suíte com o servidor de preview exclusivo em 127.0.0.1 na porta 4187. |
 | `npm test -- tests/settings.spec.ts tests/workspaces.spec.ts` | Valida configurações, navegação e comportamento com erro de gravação. |
