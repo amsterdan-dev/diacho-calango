@@ -1,0 +1,182 @@
+{
+  "tatu": {
+    "name": "Tatu-galinha",
+    "scientific": "Dasypus novemcinctus",
+    "group": "Mamíferos",
+    "color": "#e3b898"
+  },
+  "arara": {
+    "name": "Arara-canindé",
+    "scientific": "Ara ararauna",
+    "group": "Aves",
+    "color": "#9dcbe6"
+  },
+  "coruja": {
+    "name": "Coruja-buraqueira",
+    "scientific": "Athene cunicularia",
+    "group": "Aves",
+    "color": "#ead09b"
+  },
+  "tartaruga-verde": {
+    "name": "Tartaruga-verde",
+    "scientific": "Chelonia mydas",
+    "group": "Répteis",
+    "color": "#9ed1c7"
+  },
+  "borboleta-azul": {
+    "name": "Borboleta-azul",
+    "scientific": "Morpho helenor",
+    "group": "Insetos",
+    "color": "#a4bde7"
+  },
+  "capivara": {
+    "name": "Capivara",
+    "scientific": "Hydrochoerus hydrochaeris",
+    "group": "Mamíferos",
+    "color": "#e0bd99"
+  },
+  "acara-bandeira": {
+    "name": "Acará-bandeira",
+    "scientific": "Pterophyllum scalare",
+    "group": "Peixes",
+    "color": "#b1cbd8"
+  },
+  "tucano-toco": {
+    "name": "Tucano-toco",
+    "scientific": "Ramphastos toco",
+    "group": "Aves",
+    "color": "#f0c28e"
+  },
+  "jacare-do-pantanal": {
+    "name": "Jacaré-do-pantanal",
+    "scientific": "Caiman yacare",
+    "group": "Répteis",
+    "color": "#b9c9a0"
+  },
+  "onca-pintada": {
+    "name": "Onça-pintada",
+    "scientific": "Panthera onca",
+    "group": "Mamíferos",
+    "color": "#eec991"
+  },
+  "libelula": {
+    "name": "Libélula-rosa",
+    "scientific": "Orthemis discolor",
+    "group": "Insetos",
+    "color": "#e5b1c7"
+  },
+  "pirarucu": {
+    "name": "Pirarucu",
+    "scientific": "Arapaima gigas",
+    "group": "Peixes",
+    "color": "#a8cbbb"
+  },
+  "iguana": {
+    "name": "Iguana-verde",
+    "scientific": "Iguana iguana",
+    "group": "Répteis",
+    "color": "#bdd699"
+  },
+  "beija-flor-tesoura": {
+    "name": "Beija-flor-tesoura",
+    "scientific": "Eupetomena macroura",
+    "group": "Aves",
+    "color": "#c7c4e6"
+  },
+  "tamandua-bandeira": {
+    "name": "Tamanduá-bandeira",
+    "scientific": "Myrmecophaga tridactyla",
+    "group": "Mamíferos",
+    "color": "#d4c4b7"
+  },
+  "cavalo-marinho": {
+    "name": "Cavalo-marinho-do-focinho-longo",
+    "scientific": "Hippocampus reidi",
+    "group": "Peixes",
+    "color": "#edb495"
+  },
+  "abelha-jatai": {
+    "name": "Abelha-jataí",
+    "scientific": "Tetragonisca angustula",
+    "group": "Insetos",
+    "color": "#eed49b"
+  },
+  "jiboia": {
+    "name": "Jiboia",
+    "scientific": "Boa constrictor",
+    "group": "Répteis",
+    "color": "#dcb6a3"
+  },
+  "mico-leao-dourado": {
+    "name": "Mico-leão-dourado",
+    "scientific": "Leontopithecus rosalia",
+    "group": "Mamíferos",
+    "color": "#efba87"
+  },
+  "guara": {
+    "name": "Guará",
+    "scientific": "Eudocimus ruber",
+    "group": "Aves",
+    "color": "#eca7a3"
+  },
+  "arraia-motoro": {
+    "name": "Arraia-motoro",
+    "scientific": "Potamotrygon motoro",
+    "group": "Peixes",
+    "color": "#d6afb2"
+  },
+  "arlequim-da-mata": {
+    "name": "Arlequim-da-mata",
+    "scientific": "Acrocinus longimanus",
+    "group": "Insetos",
+    "color": "#b7c0cb"
+  },
+  "jabuti-piranga": {
+    "name": "Jabuti-piranga",
+    "scientific": "Chelonoidis carbonarius",
+    "group": "Répteis",
+    "color": "#dbac94"
+  },
+  "boto-cor-de-rosa": {
+    "name": "Boto-cor-de-rosa",
+    "scientific": "Inia geoffrensis",
+    "group": "Mamíferos",
+    "color": "#e7bbcb"
+  },
+  "dourado": {
+    "name": "Dourado",
+    "scientific": "Salminus brasiliensis",
+    "group": "Peixes",
+    "color": "#efd48e"
+  },
+  "seriema": {
+    "name": "Seriema",
+    "scientific": "Cariama cristata",
+    "group": "Aves",
+    "color": "#d9c5ac"
+  },
+  "sauva": {
+    "name": "Saúva",
+    "scientific": "Atta sexdens",
+    "group": "Insetos",
+    "color": "#dca99f"
+  },
+  "coral-verdadeira": {
+    "name": "Coral-verdadeira",
+    "scientific": "Micrurus corallinus",
+    "group": "Répteis",
+    "color": "#e9a6b1"
+  },
+  "tetra-cardinal": {
+    "name": "Tetra-cardinal",
+    "scientific": "Paracheirodon axelrodi",
+    "group": "Peixes",
+    "color": "#98cede"
+  },
+  "cigarra": {
+    "name": "Cigarra-gigante",
+    "scientific": "Quesada gigas",
+    "group": "Insetos",
+    "color": "#cdd1a0"
+  }
+}
