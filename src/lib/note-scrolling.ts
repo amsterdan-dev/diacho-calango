@@ -1,5 +1,34 @@
 import { springValue } from 'motion'
 
+// Ao inserir a primeira folha, compense a mudança de posição das anteriores.
+// O destino é o início da leitura, depois da margem elástica da rolagem.
+export function prepareNoteArrival(sheet: HTMLElement) {
+  const view = sheet.closest<HTMLElement>('[data-slot=scroll-area-viewport]')!
+  const list = sheet.parentElement!
+  const first = parseFloat(view.style.getPropertyValue('--note-room')) || 0
+  const travel = view.scrollTop - first
+  sheet.dataset.arriving = ''
+  const box = sheet.getBoundingClientRect()
+  const next = sheet.nextElementSibling
+  const space = next ? next.getBoundingClientRect().top - box.top : 0
+  box.y += travel
+
+  return {
+    box, top: 0, bottom: Math.max(0, box.bottom - view.getBoundingClientRect().bottom),
+    duration: .46 + Math.min(.3, .12 * Math.abs(travel) / Math.max(1, view.clientHeight)),
+    move(remaining: number) {
+      // A lista chega primeiro para a folha pousar sobre uma posição estável.
+      const t = Math.max(0, (remaining - .2) / .8) ** 2
+      if (travel) view.scrollTop = first + travel * t
+      if (space) list.style.translate = '0 ' + (-space * t) + 'px'
+    },
+    clear() {
+      list.style.removeProperty('translate')
+      delete sheet.dataset.arriving
+    },
+  }
+}
+
 // A área de rolagem inclui uma janela vazia em cada ponta. A posição
 // de leitura vai de "first" a "last", no meio desse percurso contínuo.
 export function noteScrolling(view: HTMLDivElement, reduced: MediaQueryList) {

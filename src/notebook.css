@@ -137,20 +137,24 @@
   transition: filter .18s;
 }
 .note[data-open] { visibility: hidden; }
+/* Salvar não desloca as folhas atrás do editor. A lista abre espaço ao fechar. */
+.note[data-new]:not([data-arriving]) { display: none; }
 .paper-coil { display: none; }
 
 /* A margem perfurada é a âncora. Recortar a frente sem mudar a largura
    do texto mantém cada palavra no lugar até o verso passar por cima. */
 .note-stage[data-turn] [data-slot=empty] { opacity: calc(1 - var(--turn)); }
-.note-stage[data-turn] .note {
+.note-stage[data-turn] .note, .sheet[data-turn] {
   --diameter: calc(clamp(16px, 4.8cqw, 29px) * var(--coil));
   --wound: calc((100% - var(--binding) - var(--diameter)) * var(--turn));
 }
 .note-stage[data-turn] .note::before,
-.note-stage[data-turn] .note-summary {
+[data-turn] .note-summary,
+.sheet[data-turn]::before,
+.editor[data-turn] .editor-form {
   clip-path: inset(0 calc(var(--wound) + var(--diameter) * .5) 0 0);
 }
-.note-stage[data-turn] .note::after {
+.note-stage[data-turn] .note::after, .sheet[data-turn]::after {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -159,7 +163,7 @@
   background: linear-gradient(to left, #39240c40, #62452518 44%, transparent);
   pointer-events: none;
 }
-.note-stage[data-turn] .paper-coil {
+[data-turn] .paper-coil {
   position: absolute;
   display: block;
   z-index: 3;
@@ -299,7 +303,7 @@
   animation: none;
 }
 .editor .sheet-preview { position: absolute; inset: 0 auto auto 0; opacity: 0; pointer-events: none; }
-.editor:not([data-moving]) .sheet-preview { display: none; }
+.editor:not([data-moving]) .sheet-preview, .editor[data-turn] .sheet-preview { display: none; }
 .sheet-preview .open-note {
   flex: none;
   transform-origin: top left;
@@ -308,10 +312,12 @@
 }
 .sheet-preview :is(time, .options, .note-preview) { opacity: var(--ink, 1); }
 .sheet-preview .note-preview { transform: translateY(calc((var(--title-scale, 1) - 1) * 36px)); }
-.editor[data-moving] { overflow: clip; }
+.editor[data-turn] { container-type: inline-size; }
+.editor[data-turn] .paper-coil::after { inset-block-start: min(24%, 190px); }
+.editor[data-moving]:not([data-turn]) { overflow: clip; }
 .editor[data-moving=close] .editor-form { pointer-events: none; }
-.editor[data-moving] .editor-form { container-type: inline-size; }
-.editor[data-moving] .editor-scroll {
+.editor[data-moving]:not([data-turn]) .editor-form { container-type: inline-size; }
+.editor[data-moving]:not([data-turn]) .editor-scroll {
   /* Estreita o degradê conforme o papel revela a largura do texto. */
   mask-image: linear-gradient(to right, black calc(100cqw - min(84px, 100% - 100cqw)), transparent 100cqw);
 }
@@ -404,8 +410,8 @@
   overflow-wrap: anywhere;
   font: inherit;
 }
+.editor :is(.note-text, .paper-coil) { --line: 34px; }
 .editor .note-text {
-  --line: 34px;
   --gutter: 41px;
   display: flex;
   flex-direction: column;
@@ -474,7 +480,8 @@
   .editor-header .save-state { font-size: .75rem; gap: 2px; }
   .editor-header .save-note { padding-inline: 15px; font-size: 1.06rem; }
   .editor-page { padding-top: 22px; }
-  .editor .note-text { --line: 30px; --gutter: 33px; }
+  .editor :is(.note-text, .paper-coil) { --line: 30px; }
+  .editor .note-text { --gutter: 33px; }
   .editor-title { margin-bottom: 13px; font-size: 2rem; }
 }
 @media (max-height: 520px) and (orientation: landscape) {

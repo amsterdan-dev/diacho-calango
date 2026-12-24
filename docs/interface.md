@@ -124,7 +124,11 @@ Cada nota mostra título, data, menu de ações e até três linhas do texto. A 
 
 Ao clicar na folha, o [Motion](../src/hooks/use-sheet-motion.ts) expande a área visível da nota até o tamanho do editor em 480 ms. O título acompanha a folha enquanto a prévia dá lugar aos blocos editáveis. A lista fica desfocada e mantém a rolagem. Ao fechar, o app mede a nota atualizada e faz o caminho inverso em 390 ms. Se a abertura ainda estiver em andamento, o retorno começa do ponto em que ela parou.
 
-Notas novas entram no topo. Sem uma folha visível, como ao criar uma nota, o editor usa uma transição curta de 200 ms. Com movimento reduzido, o editor abre e fecha imediatamente.
+**Nova nota** e **Criar primeira nota** mostram o papel enrolado junto aos furos. O rolo aparece em 100 ms e a folha abre para a direita em 440 ms. O título já recebe a digitação durante a abertura. Se a pessoa fechar a folha vazia, ela enrola em até 400 ms a partir da posição atual e desaparece em 100 ms. A lista permanece intacta. O editor e a troca de categoria compartilham o [movimento do papel](../src/lib/paper-coil.ts).
+
+O salvamento manual e o automático mantêm as folhas no lugar enquanto o editor está aberto. Ao fechar com alterações, o app salva a nota. Se ela for nova, a [lista desliza até o início](../src/lib/note-scrolling.ts) e abre espaço na primeira posição enquanto o editor encolhe. A lista para um pouco antes de a folha se encaixar e receber o foco. O movimento dura de 460 a 760 ms conforme a distância. Se a categoria estava vazia, a folha vai direto para a primeira posição.
+
+Ao editar uma nota existente, a lista preserva a posição de leitura. Se a folha de destino estiver fora da área visível, a transição dura 200 ms. Com movimento reduzido, a nova nota assume a primeira posição imediatamente. Os [testes de criação](../tests/new-note.spec.ts) cobrem a abertura, o retorno à lista e a interrupção por Esc.
 
 Os [testes de navegação](../tests/workspaces.spec.ts) cobrem a escolha, o retorno, a separação das notas e endereços desconhecidos.
 

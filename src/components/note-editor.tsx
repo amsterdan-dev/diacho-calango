@@ -83,6 +83,7 @@ export function NoteEditor({ note, term, category, space, sheet, onBack, onSave,
           target?.focus({ preventScroll: true })
         }}
         onCloseAutoFocus={e => { e.preventDefault(); restoreFocus() }}>
+        <span className="paper-coil" inert aria-hidden="true" />
         <div className="sheet-preview" inert aria-hidden="true"><NoteSummary note={saved} /></div>
         <div className="editor-form">
           <header className="editor-header">

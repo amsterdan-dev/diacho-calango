@@ -1,10 +1,12 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { animate, useReducedMotion } from 'motion/react'
+import { prepareNoteArrival } from '@/lib/note-scrolling'
+import { clearCoil, coilTiming, drawCoil } from '@/lib/paper-coil'
 
-function visibleSheet(sheet: HTMLDivElement | null) {
-  const viewport = sheet?.closest('[data-slot=scroll-area-viewport]')?.getBoundingClientRect()
-  const box = sheet?.getBoundingClientRect()
-  if (!box || !viewport || box.bottom <= viewport.top || box.top >= viewport.bottom) return null
+function visibleSheet(sheet: HTMLElement) {
+  const viewport = sheet.closest('[data-slot=scroll-area-viewport]')?.getBoundingClientRect()
+  const box = sheet.getBoundingClientRect()
+  if (!viewport || box.bottom <= viewport.top || box.top >= viewport.bottom) return null
   return {
     box,
     top: Math.max(0, viewport.top - box.top),
@@ -32,87 +34,162 @@ function titlePath(preview: HTMLElement, field: HTMLTextAreaElement) {
   }
 }
 
+type SheetFrame = { open: number; rollOpacity: number }
+
+// A pausa usada na troca de categoria dá tempo de ver o rolo fechado.
+function animateDraft(paper: HTMLElement, frame: SheetFrame, closing: boolean, complete?: () => void) {
+  const { style, dataset } = paper
+  const overlay = paper.previousElementSibling as HTMLElement
+  const target = closing ? 0 : 1
+  const duration = (closing ? coilTiming.wind : coilTiming.unwind) * Math.abs(target - frame.open)
+  const fade = coilTiming.pause * Math.abs(target - frame.rollOpacity)
+  let stopped = false
+
+  dataset.moving = closing ? 'close' : 'open'
+  dataset.turn = closing ? 'closing' : 'opening'
+  const draw = (open: number) => {
+    if (stopped) return
+    frame.open = open
+    drawCoil(paper, 1 - open)
+  }
+  const show = (opacity: number) => {
+    if (stopped) return
+    frame.rollOpacity = opacity
+    style.opacity = overlay.style.opacity = String(opacity)
+  }
+  const reset = () => {
+    clearCoil(paper)
+    style.removeProperty('opacity')
+    overlay.style.removeProperty('opacity')
+    delete dataset.turn
+    delete dataset.moving
+  }
+  draw(frame.open)
+  show(frame.rollOpacity)
+  const roll = animate(frame.open, target, {
+    duration, delay: closing ? 0 : fade, ease: coilTiming.ease, onUpdate: draw,
+    onComplete: () => {
+      if (stopped || closing) return
+      reset()
+      complete?.()
+    },
+  })
+  const visibility = animate(frame.rollOpacity, target, {
+    duration: fade, delay: closing ? duration : 0, ease: closing ? 'easeIn' : 'easeOut', onUpdate: show,
+    onComplete: () => { if (!stopped && closing) complete?.() },
+  })
+  return () => {
+    stopped = true
+    roll.stop()
+    visibility.stop()
+    reset()
+  }
+}
+
 // A folha muda de tamanho, mas a prévia e o Plate conservam suas larguras de leitura.
 // O ponto de volta é medido depois de salvar, pois título e prévia podem ter mudado.
+function animateSheet(paper: HTMLElement, sheet: HTMLElement, frame: SheetFrame, closing: boolean, exit: () => void) {
+  const arrival = closing && sheet.hasAttribute('data-new') ? prepareNoteArrival(sheet) : null
+  const source = arrival ?? visibleSheet(sheet)
+  const full = paper.getBoundingClientRect()
+  const { style, dataset } = paper
+  const overlay = paper.previousElementSibling as HTMLElement
+  const preview = paper.querySelector<HTMLElement>('.sheet-preview')!
+  const form = paper.querySelector<HTMLElement>('.editor-form')!
+  const field = form.querySelector<HTMLTextAreaElement>('.note-title')!
+  const start = source?.box ?? full
+  const dx = start.left - full.left + (start.width - full.width) / 2
+  const dy = source ? start.top - full.top + (start.height - full.height) / 2 : 18
+
+  dataset.moving = closing ? 'close' : 'open'
+  preview.style.width = start.width + 'px'
+  const moveTitle = source && titlePath(preview, field)
+  let stopped = false
+
+  function draw(t: number) {
+    if (stopped) return
+    frame.open = t
+    arrival?.move(t)
+    const rest = 1 - t
+    style.width = full.width + (start.width - full.width) * rest + 'px'
+    style.height = full.height + (start.height - full.height) * rest + 'px'
+    style.transform = `translate(${dx * rest}px, ${dy * rest}px)`
+    if (source) {
+      style.clipPath = `inset(${source.top * rest}px 0 ${source.bottom * rest}px)`
+    } else {
+      style.opacity = String(t)
+    }
+    overlay.style.opacity = String(t)
+    const ink = source ? String(Math.max(0, 1 - t * 2.2)) : '0'
+    if (moveTitle) {
+      moveTitle(t)
+      preview.style.setProperty('--ink', ink)
+    } else {
+      preview.style.opacity = ink
+    }
+    form.style.opacity = source ? String(Math.max(0, Math.min(1, (t - .42) / .51))) : '1'
+  }
+
+  function reset() {
+    for (const key of ['width', 'height', 'transform', 'clip-path', 'opacity']) style.removeProperty(key)
+    overlay.style.removeProperty('opacity')
+    preview.removeAttribute('style')
+    field.style.removeProperty('opacity')
+    form.style.removeProperty('opacity')
+    delete dataset.moving
+  }
+
+  draw(frame.open)
+  const target = closing ? 0 : 1
+  const duration = arrival?.duration ?? (source ? (closing ? .39 : .48) : .2)
+  const animation = animate(frame.open, target, {
+    duration: duration * Math.abs(target - frame.open),
+    ease: closing ? [.45, 0, .28, 1] : [.25, .06, .18, 1],
+    onUpdate: draw,
+    onComplete: () => {
+      if (!stopped) closing ? exit() : reset()
+    },
+  })
+  return () => {
+    // stop() pode amostrar outro instante. A inversão usa o último quadro exibido.
+    stopped = true
+    animation.stop()
+    arrival?.clear()
+    reset()
+  }
+}
+
 export function useSheetMotion(sheet: RefObject<HTMLDivElement | null>, closing: boolean, onExit: () => void) {
   const [paper, setPaper] = useState<HTMLDivElement | null>(null)
   const reduced = useReducedMotion()
-  const progress = useRef(0)
+  const progress = useRef({ open: 0, rollOpacity: 0 })
   const exit = useEffectEvent(onExit)
 
   useLayoutEffect(() => {
     if (!paper) return
+    const note = sheet.current
+    const frame = progress.current
     if (reduced) {
-      progress.current = 1
-      if (closing) exit()
+      frame.open = 1
+      if (closing) {
+        if (note?.hasAttribute('data-new')) note.closest('[data-slot=scroll-area-viewport]')?.scrollTo(0, 0)
+        exit()
+      }
       return
     }
 
-    const source = visibleSheet(sheet.current)
-    const full = paper.getBoundingClientRect()
-    const { style, dataset } = paper
-    const overlay = paper.previousElementSibling as HTMLElement
-    const preview = paper.querySelector<HTMLElement>('.sheet-preview')!
-    const form = paper.querySelector<HTMLElement>('.editor-form')!
-    const field = form.querySelector<HTMLTextAreaElement>('.note-title')!
-    const start = source?.box ?? full
-    const dx = start.left - full.left + (start.width - full.width) / 2
-    const dy = source ? start.top - full.top + (start.height - full.height) / 2 : 18
+    if (!note) return animateDraft(paper, frame, closing, closing ? exit : undefined)
 
-    dataset.moving = closing ? 'close' : 'open'
-    preview.style.width = start.width + 'px'
-    const moveTitle = source && titlePath(preview, field)
-    let stopped = false
-
-    function draw(t: number) {
-      if (stopped) return
-      progress.current = t
-      const rest = 1 - t
-      style.width = full.width + (start.width - full.width) * rest + 'px'
-      style.height = full.height + (start.height - full.height) * rest + 'px'
-      style.transform = `translate(${dx * rest}px, ${dy * rest}px)`
-      if (source) {
-        style.clipPath = `inset(${source.top * rest}px 0 ${source.bottom * rest}px)`
-      } else {
-        style.opacity = String(t)
-      }
-      overlay.style.opacity = String(t)
-      const ink = source ? String(Math.max(0, 1 - t * 2.2)) : '0'
-      if (moveTitle) {
-        moveTitle(t)
-        preview.style.setProperty('--ink', ink)
-      } else {
-        preview.style.opacity = ink
-      }
-      form.style.opacity = source ? String(Math.max(0, Math.min(1, (t - .42) / .51))) : '1'
+    // Um atalho pode salvar e fechar antes de o papel terminar de abrir.
+    // Complete o desenrolar para então reduzir a folha até a primeira posição.
+    if (closing && note.hasAttribute('data-new') && frame.open < 1) {
+      let stopReturn: (() => void) | undefined
+      const stopOpening = animateDraft(paper, frame, false, () => {
+        stopReturn = animateSheet(paper, note, frame, true, exit)
+      })
+      return () => { stopOpening(); stopReturn?.() }
     }
-
-    function reset() {
-      for (const key of ['width', 'height', 'transform', 'clip-path', 'opacity']) style.removeProperty(key)
-      overlay.style.removeProperty('opacity')
-      preview.removeAttribute('style')
-      field.style.removeProperty('opacity')
-      form.style.removeProperty('opacity')
-      delete dataset.moving
-    }
-
-    draw(progress.current)
-    const target = closing ? 0 : 1
-    const duration = source ? (closing ? .39 : .48) : .2
-    const animation = animate(progress.current, target, {
-      duration: duration * Math.abs(target - progress.current),
-      ease: closing ? [.45, 0, .28, 1] : [.25, .06, .18, 1],
-      onUpdate: draw,
-      onComplete: () => {
-        if (!stopped) closing ? exit() : reset()
-      },
-    })
-    return () => {
-      // stop() pode amostrar outro instante. A inversão usa o último quadro exibido.
-      stopped = true
-      animation.stop()
-      reset()
-    }
+    return animateSheet(paper, note, frame, closing, exit)
   }, [paper, sheet, closing, reduced])
 
   return setPaper

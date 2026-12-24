@@ -12,7 +12,7 @@
 
 **MOVIMENTO** A cena escolhida permanece. O título cede lugar às notas que deslizam da direita. O seletor sobe e outro desce depois de uma pausa. A seta do nome responde ao ponteiro, sem inclinar a ilustração. A troca dura até 660 ms e anima só transformação e opacidade dos elementos que mudam. Movimento reduzido mantém a troca direta.
 
-**FOLHA** O título acompanha a expansão em 480 ms e o retorno em 390 ms. Os furos mantêm o tamanho e a lista preserva a rolagem. Sem folha visível, a transição dura 200 ms. Com movimento reduzido, a mudança é imediata.
+**FOLHA** A nota nova surge enrolada junto aos furos e desenrola para a direita. Ao fechar vazia, ela enrola de volta e desaparece. Ao fechar salva, a lista desliza até o topo e abre espaço para a folha encolher até a primeira posição em 460 a 760 ms. Nas notas existentes, o título acompanha a expansão em 480 ms e o retorno em 390 ms. Os furos mantêm o tamanho e a lista preserva a rolagem. Se a nota existente estiver fora da área visível, a transição dura 200 ms. Com movimento reduzido, a mudança é imediata.
 
 **ROLAGEM** As folhas passam por uma esteira vertical. Pautas, texto, furos e controles se curvam juntos nas extremidades, com sombra na dobra. O centro é plano e nítido. O toque acompanha o dedo. Os impulsos da roda se somam. Uma margem do tamanho da área de leitura em cada ponta permite que as folhas saiam de vista e voltem quando o gesto termina. Com movimento reduzido, a rolagem é nativa e só as bordas se misturam ao fundo.
 

@@ -8,7 +8,7 @@ import { dateLabel, notePreview, type Note } from '@/lib/notes'
 
 type NoteListProps = {
   notes: Note[]
-  active?: { id: string; ref: Ref<HTMLDivElement> }
+  active?: { id: string; isNew?: boolean; ref: Ref<HTMLDivElement> }
   onOpen: (note?: Note) => void
   onDelete: (note: Note) => void
 }
@@ -26,6 +26,7 @@ export function NoteList({ notes, active, onOpen, onDelete }: NoteListProps) {
     <ItemGroup className="notes" aria-label="Notas">
       {notes.map(note => (
         <Item key={note.id} role="listitem" className="note sheet"
+          data-new={active?.isNew && active.id === note.id ? '' : undefined}
           ref={active?.id === note.id ? active.ref : undefined} data-open={active?.id === note.id || undefined}>
           <NoteSummary note={note} onOpen={() => onOpen(note)} onDelete={() => onDelete(note)} />
           <span className="paper-coil" aria-hidden="true" />

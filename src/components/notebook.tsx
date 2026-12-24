@@ -49,7 +49,7 @@ function CategoryPage({ name, turning, children }: { name: string; turning: bool
 function NotebookContent({ space }: { space: Workspace }) {
   const { profile, updateSpace, storageError, remember, requestedNote, requestNote } = useLibrary()
   const [prompt, setPrompt] = useState<'category' | Note | null>(null)
-  const [editor, setEditor] = useState<{ note: Note; term?: string } | null>(null)
+  const [editor, setEditor] = useState<{ note: Note; term?: string; isNew?: boolean } | null>(null)
   const [settings, setSettings] = useState(false)
   const { stage, index, target, phase, selectCategory, resetCategory } = useCategoryTurn()
   const [error, setError] = useState('')
@@ -120,7 +120,7 @@ function NotebookContent({ space }: { space: Workspace }) {
 
   function openNote(note?: Note) {
     trigger.current = document.activeElement as HTMLElement | null
-    setEditor({ note: note ?? { id: crypto.randomUUID(), title: '', body: '', updated: Date.now() } })
+    setEditor({ isNew: !note, note: note ?? { id: crypto.randomUUID(), title: '', body: '', updated: Date.now() } })
   }
 
   return (
@@ -136,7 +136,7 @@ function NotebookContent({ space }: { space: Workspace }) {
         {storageError && !editor && <StorageWarning />}
         <div className="note-stage" ref={stage} data-turn={phase} aria-busy={!!phase}>
           <CategoryPage key={category.id} name={category.name} turning={!!phase}>
-            <NoteList notes={category.notes} active={editor ? { id: editor.note.id, ref: sheet } : undefined}
+            <NoteList notes={category.notes} active={editor ? { id: editor.note.id, isNew: editor.isNew, ref: sheet } : undefined}
               onOpen={openNote} onDelete={setPrompt} />
           </CategoryPage>
         </div>
